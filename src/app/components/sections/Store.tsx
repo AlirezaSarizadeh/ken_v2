@@ -109,10 +109,6 @@ type ShopItem = {
   images?: Array<{ id: number; image: string; title: string | null; alt: string | null }>;
 };
 
-function formatPrice(n: number, locale: string) {
-  return n.toLocaleString(locale === "en" ? "en-US" : "fa-IR");
-}
-
 export default function SectionShop({
   exiting,
   messages,
@@ -156,7 +152,15 @@ export default function SectionShop({
       contact_url: p.contact_url ?? null,
       images: Array.isArray(p.images) ? p.images : [],
     }));
-    if (fromApi?.length) return fromApi as ShopItem[];
+    if (fromApi?.length) {
+      const apiItems = fromApi as ShopItem[];
+      // Keep the storefront complete while older API deployments still return
+      // only the first four records.
+      if (apiItems.length >= 6) return apiItems;
+      const existingNames = new Set(apiItems.map((item) => item.name));
+      const missing = (FALLBACK_ITEMS_FA as ShopItem[]).filter((item) => !existingNames.has(item.name));
+      return [...apiItems, ...missing].slice(0, 6);
+    }
     const fromJson = t?.items?.filter(Boolean);
     return fromJson?.length ? fromJson : (FALLBACK_ITEMS_FA as ShopItem[]);
   }, [apiData?.products, t?.items]);
@@ -172,6 +176,7 @@ export default function SectionShop({
     close: t?.ui?.close ?? "بستن",
     currency: t?.ui?.currency ?? "تومان",
   };
+  const contactPrice = locale === "en" ? "Contact us" : "تماس بگیرید";
 
   const [activeCategory, setActiveCategory] = useState<string>(allKey);
   const [query, setQuery] = useState("");
@@ -179,6 +184,7 @@ export default function SectionShop({
   const [modalId, setModalId] = useState<number | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
   const [modalImages, setModalImages] = useState<Array<{ id: number; image: string; title: string | null; alt: string | null }> | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<{ image: string; alt: string } | null>(null);
 
   useEffect(() => {
     setActiveCategory((prev) => (CATEGORIES.includes(prev) ? prev : allKey));
@@ -526,11 +532,18 @@ export default function SectionShop({
                         const cur = imgs[galleryIdx] ?? null;
                         return (
                           <>
-                            <SafeImg
-                              src={cur?.image ?? null}
-                              alt={cur?.alt ?? activeItem.name}
-                              className="absolute inset-0 w-full h-full object-cover"
-                            />
+                            <button
+                              type="button"
+                              className="absolute inset-0 w-full h-full cursor-zoom-in"
+                              aria-label={locale === "en" ? "Enlarge product image" : "بزرگ‌نمایی تصویر محصول"}
+                              onClick={() => cur?.image && setZoomedImage({ image: cur.image, alt: cur.alt ?? activeItem.name })}
+                            >
+                              <SafeImg
+                                src={cur?.image ?? null}
+                                alt={cur?.alt ?? activeItem.name}
+                                className="absolute inset-0 w-full h-full object-cover"
+                              />
+                            </button>
                             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90" />
                             <div className="absolute top-4 start-4 px-3 py-1 rounded-full text-[11px] border border-red-700/35 bg-black/40 text-red-100/85">
                               {activeItem.category}
@@ -611,8 +624,7 @@ export default function SectionShop({
                         <div className="text-red-50/90">
                           <div className="text-xs text-red-200/60">Price</div>
                           <div className="mt-1 text-lg font-black">
-                            {formatPrice(activeItem.price, locale)}{" "}
-                            <span className="text-xs text-red-200/60">{ui.currency}</span>
+                            {contactPrice}
                           </div>
                         </div>
                         {activeItem.contact_url ? (
@@ -638,6 +650,24 @@ export default function SectionShop({
                   </div>
                   <div className="absolute top-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-700 to-transparent opacity-60" />
                 </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <AnimatePresence>
+            {zoomedImage && (
+              <motion.div
+                className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                onClick={() => setZoomedImage(null)}
+              >
+                <motion.img
+                  src={zoomedImage.image}
+                  alt={zoomedImage.alt}
+                  className="max-h-[90vh] max-w-[95vw] object-contain rounded-xl shadow-2xl"
+                  initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
+                  onClick={(event) => event.stopPropagation()}
+                />
+                <button type="button" onClick={() => setZoomedImage(null)} className="absolute top-5 end-5 rounded-full bg-white/10 px-4 py-2 text-white hover:bg-white/20">×</button>
               </motion.div>
             )}
           </AnimatePresence>

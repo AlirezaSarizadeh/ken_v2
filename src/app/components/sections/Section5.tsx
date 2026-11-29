@@ -98,12 +98,9 @@ export default function Section5({
   const allKey: string = t?.allKey ?? "همه";
 
   const CATEGORIES: string[] = useMemo(() => {
-    const fromApi = apiData?.galleryCategories?.filter(Boolean).map(
-      (c: any) => c.title ?? c.name ?? c.slug ?? ""
-    ).filter(Boolean);
-    if (fromApi?.length) return [allKey, ...fromApi];
-    const fromJson = t?.categories?.filter(Boolean);
-    return fromJson?.length ? fromJson : FALLBACK_CATEGORIES_FA;
+    // Gallery categories were part of the legacy presentation. The new site
+    // presents the complete collection in one responsive grid.
+    return [allKey];
   }, [apiData?.galleryCategories, t?.categories, allKey]);
 
   const GALLERY_ITEMS: GalleryItem[] = useMemo(() => {
@@ -135,10 +132,7 @@ export default function Section5({
 
   const safeActiveCategory = CATEGORIES.includes(activeCategory) ? activeCategory : allKey;
 
-  const filteredItems =
-    safeActiveCategory === allKey
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === safeActiveCategory);
+  const filteredItems = GALLERY_ITEMS;
 
   const lightboxItem = lightboxId !== null ? filteredItems.find((i) => i.id === lightboxId) ?? null : null;
   const lightboxIdx = lightboxId !== null ? filteredItems.findIndex((i) => i.id === lightboxId) : -1;

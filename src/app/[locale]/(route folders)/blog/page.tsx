@@ -75,19 +75,15 @@ export default async function BlogPage({
       {/* BG */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40"
-          style={{ backgroundImage: "url('/blog-bg.jpg')" }}
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20"
+          style={{ backgroundImage: "url('/sec1_bg.webp')" }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#050505]/80 via-transparent to-[#050505]/80" />
 
-        <div className={`absolute top-10 ${isRtl ? "left-5" : "right-5"} text-red-950/20 text-9xl font-black select-none blur-[2px]`}>
-          文
-        </div>
-        <div className={`absolute bottom-20 ${isRtl ? "right-5" : "left-5"} text-red-950/20 text-9xl font-black select-none blur-[2px]`}>
-          章
-        </div>
+        <div className="absolute top-10 end-5 text-red-950/15 text-9xl font-black select-none blur-[2px]">文</div>
+        <div className="absolute bottom-20 start-5 text-red-950/15 text-9xl font-black select-none blur-[2px]">章</div>
       </div>
 
       {/* Content */}

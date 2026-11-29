@@ -142,17 +142,17 @@ export default function MembersPageClient({ members, categories, locale }: Props
                 onClick={() => setSelectedMember(member)}
                 aria-label={member.name}
                 key={member.id}
-                className="flex flex-col items-center bg-[#0a0a0a] border border-red-900/15 rounded-2xl p-4 hover:border-red-800/40 transition-colors duration-300"
+                className={`flex flex-col items-center border rounded-2xl p-4 hover:border-red-800/40 transition-colors duration-300 ${isAcademyMember(member) ? "bg-[#f6f1e7] border-red-900/25 text-black" : "bg-[#0a0a0a] border-red-900/15"}`}
               >
                 {member.image ? (
                   <SafeImg
                     src={member.image}
                     alt={member.name}
-                    className="mb-3 h-20 w-20 rounded-full border border-red-900/30 object-cover"
+                    className={`mb-3 h-20 w-20 border border-red-900/30 object-cover ${isAcademyMember(member) ? "rounded-none h-24 w-16" : "rounded-full"}`}
                   />
                 ) : null}
                 <h3
-                  className="text-sm font-bold text-red-100 text-center break-words mb-0.5"
+                  className={`text-sm font-bold text-center break-words mb-0.5 ${isAcademyMember(member) ? "text-black/80" : "text-red-100"}`}
                   style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                 >
                   {member.name}
@@ -198,17 +198,22 @@ export default function MembersPageClient({ members, categories, locale }: Props
       </main>
       {selectedMember ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" onClick={() => setSelectedMember(null)}>
-          <div className="w-full max-w-md rounded-2xl border border-red-900/50 bg-[#0c0c0c] p-6 text-gray-100 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <div className={`relative w-full ${isAcademyMember(selectedMember) ? "max-w-2xl bg-[#f6f1e7] text-black" : "max-w-xl bg-[#ead9b8] text-black"} rounded-2xl border border-red-900/50 p-6 shadow-2xl`} onClick={(event) => event.stopPropagation()}>
+            {!isAcademyMember(selectedMember) && <><div className="absolute -top-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#9b6b32] to-[#3a2110]" /><div className="absolute -bottom-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#3a2110] to-[#9b6b32]" /></>}
             <div className="flex items-start justify-between gap-4">
-              <div><h3 className="text-xl font-bold break-words">{selectedMember.name}</h3><p className="mt-1 text-sm text-red-400 font-mono">{selectedMember.code}</p></div>
+              <div className="flex items-center gap-4">{selectedMember.image ? <SafeImg src={selectedMember.image} alt={selectedMember.name} className="h-20 w-20 rounded-full border-2 border-red-900/30 object-cover" /> : null}<div><h3 className="text-xl font-bold break-words">{selectedMember.name}</h3><p className="mt-1 text-sm text-red-700 font-mono">{selectedMember.code}</p></div></div>
               <button type="button" className="text-gray-400 hover:text-white" onClick={() => setSelectedMember(null)} aria-label={isRtl ? "بستن" : "Close"}>×</button>
             </div>
-            {selectedMember.level ? <p className="mt-5 text-sm text-gray-300">{selectedMember.level}</p> : null}
-            {selectedMember.bio ? <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-400">{selectedMember.bio}</p> : null}
-            {selectedMember.tags.length ? <div className="mt-4 flex flex-wrap gap-2">{selectedMember.tags.map((tag) => <span key={tag} className="rounded bg-red-950/40 px-2 py-1 text-xs text-red-200">{tag}</span>)}</div> : null}
+            {selectedMember.level ? <p className="mt-5 text-sm text-black/65">{selectedMember.level}</p> : null}
+            {selectedMember.bio ? <p className="mt-3 whitespace-pre-line text-sm leading-7 text-black/70">{selectedMember.bio}</p> : null}
+            {selectedMember.tags.length ? <div className="mt-4 flex flex-wrap gap-2">{selectedMember.tags.map((tag) => <span key={tag} className="rounded bg-red-900/10 px-2 py-1 text-xs text-red-900">{tag}</span>)}</div> : null}
           </div>
         </div>
       ) : null}
     </div>
   );
+}
+
+function isAcademyMember(member: Member) {
+  return /اعضا|academy/i.test(member.level ?? "");
 }

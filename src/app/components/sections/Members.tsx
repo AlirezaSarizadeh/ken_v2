@@ -299,18 +299,22 @@ export default function SectionMembers({
 
       {selectedMember ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" onClick={() => setSelectedMember(null)}>
-          <div className="w-full max-w-md rounded-2xl border border-red-900/50 bg-[#0c0c0c] p-6 text-gray-100 shadow-2xl" dir={inferredIsEn ? "ltr" : "rtl"} onClick={(event) => event.stopPropagation()}>
+          <motion.div initial={{ opacity: 0, scaleY: 0.08 }} animate={{ opacity: 1, scaleY: 1 }} className={`relative w-full ${isAcademyMember(selectedMember) ? "max-w-2xl bg-[#f6f1e7] text-black" : "max-w-xl bg-[#ead9b8] text-black"} rounded-2xl border border-red-900/50 p-6 shadow-2xl`} dir={inferredIsEn ? "ltr" : "rtl"} onClick={(event) => event.stopPropagation()}>
+            {!isAcademyMember(selectedMember) && <><div className="absolute -top-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#9b6b32] to-[#3a2110] shadow-lg" /><div className="absolute -bottom-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#3a2110] to-[#9b6b32] shadow-lg" /></>}
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className={isAcademyMember(selectedMember) ? "flex items-center gap-4" : ""}>
+                {selectedMember.image ? <SafeImg src={selectedMember.image} alt={selectedMember.name} className="h-20 w-20 rounded-full border-2 border-red-900/30 object-cover shadow-lg" /> : null}
+                <div>
                 <h3 className="text-xl font-bold break-words" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>{selectedMember.name}</h3>
-                <p className="mt-1 text-sm text-red-400 font-mono">{selectedMember.code}</p>
+                <p className="mt-1 text-sm text-red-700 font-mono">{selectedMember.code}</p>
+                </div>
               </div>
               <button type="button" className="text-gray-400 hover:text-white" onClick={() => setSelectedMember(null)} aria-label={inferredIsEn ? "Close" : "بستن"}>×</button>
             </div>
-            {selectedMember.level ? <p className="mt-5 text-sm text-gray-300">{selectedMember.level}</p> : null}
-            {selectedMember.bio ? <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-400">{selectedMember.bio}</p> : null}
-            {selectedMember.tags.length ? <div className="mt-4 flex flex-wrap gap-2">{selectedMember.tags.map((tag) => <span key={tag} className="rounded bg-red-950/40 px-2 py-1 text-xs text-red-200">{tag}</span>)}</div> : null}
-          </div>
+            {selectedMember.level ? <p className="mt-5 text-sm text-black/65">{selectedMember.level}</p> : null}
+            {selectedMember.bio ? <p className="mt-3 whitespace-pre-line text-sm leading-7 text-black/70">{selectedMember.bio}</p> : null}
+            {selectedMember.tags.length ? <div className="mt-4 flex flex-wrap gap-2">{selectedMember.tags.map((tag) => <span key={tag} className="rounded bg-red-900/10 px-2 py-1 text-xs text-red-900">{tag}</span>)}</div> : null}
+          </motion.div>
         </div>
       ) : null}
 
@@ -398,21 +402,23 @@ export default function SectionMembers({
 }
 
 function MemberCard({ member, onSelect }: { member: Member; onSelect: (member: Member) => void }) {
+  const academy = isAcademyMember(member);
   return (
     <button
       type="button"
       onClick={() => onSelect(member)}
       aria-label={member.name}
-      className="
+      className={`
         group relative overflow-hidden
         border border-black/10
         bg-[#f6f1e7]
+        ${academy ? "min-h-[250px]" : ""}
         shadow-[0_18px_60px_-40px_rgba(0,0,0,0.9)]
         hover:-translate-y-0.5 hover:shadow-[0_22px_70px_-45px_rgba(0,0,0,1)]
         transition-all duration-300
         flex flex-col
         pb-12
-      "
+      `}
     >
       {/* paper texture */}
       <div className="absolute inset-0 opacity-[0.16] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/paper-1.png')] mix-blend-multiply" />
@@ -425,12 +431,12 @@ function MemberCard({ member, onSelect }: { member: Member; onSelect: (member: M
         <SafeImg
           src={member.image}
           alt={member.name}
-          className="relative z-10 mx-auto mt-7 h-24 w-24 rounded-full border-2 border-red-900/30 object-cover shadow-lg"
+          className={`relative z-10 mx-auto mt-7 h-24 w-24 rounded-full border-2 border-red-900/30 object-cover shadow-lg ${academy ? "rounded-none h-28 w-20" : ""}`}
         />
       ) : null}
       <div className="relative z-10 px-3 pt-8 pb-3 text-center flex-1 min-w-0">
         <div
-          className="text-[13px] sm:text-[14px] font-bold text-black/80 break-words leading-tight"
+          className={`text-[13px] sm:text-[14px] font-bold text-black/80 break-words leading-tight ${academy ? "tracking-wide" : ""}`}
           style={{ fontFamily: "'Vazirmatn', sans-serif" }}
         >
           {member.name}
@@ -468,4 +474,8 @@ function MemberCard({ member, onSelect }: { member: Member; onSelect: (member: M
       </div>
     </button>
   );
+}
+
+function isAcademyMember(member: Member) {
+  return /اعضا|academy/i.test(member.level ?? "");
 }

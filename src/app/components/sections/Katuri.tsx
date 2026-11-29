@@ -132,13 +132,16 @@ export default function Section8({
       image: s.image ?? s.thumbnail ?? "",
       kanji: s.kanji ?? "",
     }));
-    if (fromApi?.length) return fromApi as Slide[];
+    // The public Katori landing section is intentionally a single entry point.
+    // The secondary practice cards are managed as articles and should not be
+    // rendered as duplicate slider sections here.
+    if (fromApi?.length) return fromApi.slice(0, 1) as Slide[];
     const fromJson = t?.slides?.filter(Boolean).map((slide: any, i: number) => i === 0
       ? { ...slide, id: slide.id ?? 1, title: longform.title, desc: longform.content.slice(0, 260) + "…" }
       : slide);
-    if (fromJson?.length) return fromJson;
+    if (fromJson?.length) return fromJson.slice(0, 1);
     const fallbackSlides = inferredIsEn ? FALLBACK_SLIDES_EN : FALLBACK_SLIDES_FA;
-    return fallbackSlides.map((slide, i) => i === 0
+    return fallbackSlides.slice(0, 1).map((slide, i) => i === 0
       ? { ...slide, title: longform.title, desc: longform.content.slice(0, 260) + "…" }
       : slide);
   }, [apiData?.katoriData?.slides, t?.slides, inferredIsEn]);

@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import type { GlobalMessages } from "@/types/messages";
 import type { DojoApiData } from "@/types/api";
@@ -497,10 +498,11 @@ export default function SectionShop({
           <div className="absolute bottom-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-900 to-transparent z-30 opacity-50" />
 
           {/* Modal */}
+          {typeof document !== "undefined" ? createPortal(
           <AnimatePresence>
             {activeItem && (
               <motion.div
-                className="absolute inset-0 z-50 flex items-center justify-center p-4"
+                className="fixed inset-0 z-[70] flex items-center justify-center p-4"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -552,6 +554,14 @@ export default function SectionShop({
                               {activeItem.kanji}
                             </div>
                             {imgs.length > 1 && (
+                              <>
+                              <div className="absolute bottom-12 inset-x-0 flex items-center justify-center gap-1.5 px-3" dir="ltr">
+                                {imgs.map((img, index) => (
+                                  <button key={img.id ?? index} type="button" onClick={() => { setGalleryIdx(index); if (img.image) setZoomedImage({ image: img.image, alt: img.alt ?? activeItem.name }); }} className={`h-10 w-10 overflow-hidden rounded border ${index === galleryIdx ? "border-red-400" : "border-white/30"}`} aria-label={`${locale === "en" ? "Open image" : "باز کردن تصویر"} ${index + 1}`}>
+                                    <SafeImg src={img.image} alt={img.alt ?? activeItem.name} className="h-full w-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
                               <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2" dir="ltr">
                                 <button
                                   onClick={() => setGalleryIdx((i) => Math.max(0, i - 1))}
@@ -577,6 +587,7 @@ export default function SectionShop({
                                   </svg>
                                 </button>
                               </div>
+                              </>
                             )}
                           </>
                         );
@@ -653,6 +664,8 @@ export default function SectionShop({
               </motion.div>
             )}
           </AnimatePresence>
+          , document.body) : null}
+          {typeof document !== "undefined" ? createPortal(
           <AnimatePresence>
             {zoomedImage && (
               <motion.div
@@ -671,6 +684,7 @@ export default function SectionShop({
               </motion.div>
             )}
           </AnimatePresence>
+          , document.body) : null}
         </motion.div>
       </motion.div>
 

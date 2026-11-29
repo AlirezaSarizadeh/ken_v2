@@ -31,6 +31,33 @@ function extractItems<T>(raw: unknown): T[] | null {
   return null;
 }
 
+type ProductPage = {
+  items: { id: number }[];
+  pagination: { current_page: number; last_page: number; total: number };
+};
+
+async function fetchProductPages(locale: Locale) {
+  const loadPage = (page: number) =>
+    apiFetch<ProductPage>(`/products?limit=50&page=${page}`, locale);
+  const first = await loadPage(1);
+  if (first.error !== null) return first;
+
+  const { last_page: lastPage, total } = first.data.pagination;
+  const items = [...first.data.items];
+  for (let page = 2; page <= lastPage; page++) {
+    const result = await loadPage(page);
+    if (result.error !== null) return result;
+    if (result.data.pagination.current_page !== page) {
+      return { data: null, error: "Unexpected product page" };
+    }
+    items.push(...result.data.items);
+  }
+  if (items.length !== total || new Set(items.map(({ id }) => id)).size !== total) {
+    return { data: null, error: "Product catalog changed during pagination" };
+  }
+  return { data: { items }, error: null };
+}
+
 async function fetchApiData(locale: Locale): Promise<DojoApiData> {
   const [
     homeRes,
@@ -51,7 +78,7 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
     apiFetch<any>("/courses", locale, { next: { revalidate: 60 } }),
     apiFetch<any>("/gallery", locale, { next: { revalidate: 60 } }),
     apiFetch<any>("/gallery-categories", locale, { next: { revalidate: 3600 } }),
-    apiFetch<any>("/products", locale, { next: { revalidate: 60 } }),
+    fetchProductPages(locale),
     apiFetch<any>("/product-categories", locale, { next: { revalidate: 3600 } }),
     fetchMembers(locale),
     apiFetch<any>("/member-categories", locale, { next: { revalidate: 3600 } }),

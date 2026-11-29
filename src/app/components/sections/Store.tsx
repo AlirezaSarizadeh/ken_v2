@@ -2,11 +2,11 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import type { GlobalMessages } from "@/types/messages";
 import type { DojoApiData } from "@/types/api";
 import SafeImg from "@/app/components/ui/SafeImg";
+import ViewportDialog from "@/app/components/ui/ViewportDialog";
 import { apiFetch } from "@/lib/api";
 
 const FALLBACK_CATEGORIES_FA = ["همه", "سلاح", "سلاح تمرینی", "زره", "هنر"];
@@ -153,15 +153,7 @@ export default function SectionShop({
       contact_url: p.contact_url ?? null,
       images: Array.isArray(p.images) ? p.images : [],
     }));
-    if (fromApi?.length) {
-      const apiItems = fromApi as ShopItem[];
-      // Keep the storefront complete while older API deployments still return
-      // only the first four records.
-      if (apiItems.length >= 6) return apiItems;
-      const existingNames = new Set(apiItems.map((item) => item.name));
-      const missing = (FALLBACK_ITEMS_FA as ShopItem[]).filter((item) => !existingNames.has(item.name));
-      return [...apiItems, ...missing].slice(0, 6);
-    }
+    if (fromApi) return fromApi as ShopItem[];
     const fromJson = t?.items?.filter(Boolean);
     return fromJson?.length ? fromJson : (FALLBACK_ITEMS_FA as ShopItem[]);
   }, [apiData?.products, t?.items]);
@@ -192,14 +184,13 @@ export default function SectionShop({
   }, [allKey, CATEGORIES]);
 
   useEffect(() => {
-    setGalleryIdx(0);
-    setModalImages(null);
-
     if (!modalId) return;
     const item = ITEMS.find((x) => x.id === modalId);
     if (!item?.slug) return;
 
-    apiFetch<any>(`/products/${item.slug}`, locale, { cache: "no-store" }).then((res) => {
+    let cancelled = false;
+    apiFetch<any>(`/products/${encodeURIComponent(item.slug)}`, locale, { cache: "no-store" }).then((res) => {
+      if (cancelled) return;
       if (res.error || !res.data) {
         if (process.env.NODE_ENV === "development") {
           console.warn(`[Store] detail fetch failed for slug "${item.slug}":`, res.error);
@@ -219,6 +210,7 @@ export default function SectionShop({
         }));
       if (normalized.length) setModalImages(normalized);
     });
+    return () => { cancelled = true; };
   }, [modalId, locale, ITEMS]);
 
   const safeActiveCategory = CATEGORIES.includes(activeCategory)
@@ -244,6 +236,14 @@ export default function SectionShop({
     : baseFiltered;
 
   const activeItem = modalId ? ITEMS.find((x) => x.id === modalId) : null;
+  const dialogDir = locale === "fa" ? "rtl" : "ltr";
+
+  function openProduct(id: number) {
+    setGalleryIdx(0);
+    setModalImages(null);
+    setZoomedImage(null);
+    setModalId(id);
+  }
 
   return (
     <div
@@ -465,13 +465,9 @@ export default function SectionShop({
 
                         {/* CTA */}
                         <div className="mt-4 flex items-center gap-2">
-                          <button
-                            onClick={() => setModalId(item.id)}
-                            className="flex-1 rounded-2xl py-2.5 border text-sm transition border-red-700/40 bg-red-900/35 cursor-pointer hover:bg-red-900/50 text-white"
-                            style={{ fontFamily: "'Vazirmatn', sans-serif" }}
-                          >
+                          <span aria-hidden="true" className="flex-1 rounded-2xl border border-red-700/40 bg-red-900/35 py-2.5 text-center text-sm text-white transition group-hover:bg-red-900/50">
                             {ui.details}
-                          </button>
+                          </span>
                         </div>
                       </motion.div>
                     </div>
@@ -479,6 +475,13 @@ export default function SectionShop({
                     {/* Corner accents */}
                     <div className="absolute top-2 end-2 w-8 h-8 border-t-2 border-e-2 border-red-500/0 group-hover:border-red-500/50 transition-all duration-500" />
                     <div className="absolute bottom-2 start-2 w-8 h-8 border-b-2 border-s-2 border-red-500/0 group-hover:border-red-500/50 transition-all duration-500" />
+                    <button
+                      type="button"
+                      className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-400"
+                      aria-label={item.name}
+                      aria-haspopup="dialog"
+                      onClick={() => openProduct(item.id)}
+                    />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -498,44 +501,28 @@ export default function SectionShop({
           <div className="absolute bottom-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-900 to-transparent z-30 opacity-50" />
 
           {/* Modal */}
-          {typeof document !== "undefined" ? createPortal(
-          <AnimatePresence>
             {activeItem && (
-              <motion.div
-                className="fixed inset-0 z-[70] flex items-center justify-center p-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+              <ViewportDialog
+                label={activeItem.name}
+                dir={dialogDir}
+                onClose={() => setModalId(null)}
+                className="h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-red-900/35 bg-[#0b0b0b] text-white shadow-2xl"
               >
-                <div
-                  className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-                  onClick={() => setModalId(null)}
-                />
-                <motion.div
-                  initial={{ y: 20, scale: 0.98, opacity: 0 }}
-                  animate={{ y: 0, scale: 1, opacity: 1 }}
-                  exit={{ y: 10, scale: 0.98, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="
-                    relative w-full max-w-3xl overflow-hidden
-                    border border-red-900/35 bg-[#0b0b0b]
-                    shadow-[0_40px_120px_-70px_rgba(0,0,0,1)]
-                  "
-                >
                   <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Product image / gallery */}
                     <div className="relative h-64 md:h-full min-h-[16rem]">
                       {(() => {
-                        const imgs = (modalImages ?? activeItem.images)?.length
-                          ? (modalImages ?? activeItem.images)!
-                          : activeItem.image
-                            ? [{ id: 0, image: activeItem.image, title: null, alt: activeItem.name }]
-                            : [];
-                        const cur = imgs[galleryIdx] ?? null;
+                        const gallery = modalImages ?? activeItem.images ?? [];
+                        const mainImage = activeItem.image;
+                        const imgs = mainImage && !gallery.some((img) => img.image === mainImage)
+                          ? [{ id: 0, image: mainImage, alt: activeItem.name }, ...gallery]
+                          : gallery;
+                        const cur = imgs[galleryIdx] ?? imgs[0];
                         return (
                           <>
                             <button
                               type="button"
+                              disabled={!cur?.image}
                               className="absolute inset-0 w-full h-full cursor-zoom-in"
                               aria-label={locale === "en" ? "Enlarge product image" : "بزرگ‌نمایی تصویر محصول"}
                               onClick={() => cur?.image && setZoomedImage({ image: cur.image, alt: cur.alt ?? activeItem.name })}
@@ -543,25 +530,34 @@ export default function SectionShop({
                               <SafeImg
                                 src={cur?.image ?? null}
                                 alt={cur?.alt ?? activeItem.name}
-                                className="absolute inset-0 w-full h-full object-cover"
+                                className="absolute inset-0 w-full h-full object-contain"
                               />
                             </button>
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90" />
-                            <div className="absolute top-4 start-4 px-3 py-1 rounded-full text-[11px] border border-red-700/35 bg-black/40 text-red-100/85">
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                            <div className="pointer-events-none absolute top-4 start-4 px-3 py-1 rounded-full text-[11px] border border-red-700/35 bg-black/40 text-red-100/85">
                               {activeItem.category}
                             </div>
-                            <div className="absolute bottom-4 start-4 text-6xl text-white/10 font-black select-none">
+                            <div className="pointer-events-none absolute bottom-4 start-4 text-6xl text-white/10 font-black select-none">
                               {activeItem.kanji}
                             </div>
                             {imgs.length > 1 && (
                               <>
-                              <div className="absolute bottom-12 inset-x-0 flex items-center justify-center gap-1.5 px-3" dir="ltr">
+                              <nav className="absolute bottom-12 inset-x-0 flex items-center gap-1.5 overflow-x-auto px-3 py-1" dir="ltr" aria-label={locale === "fa" ? "تصاویر محصول" : "Product images"}>
                                 {imgs.map((img, index) => (
-                                  <button key={img.id ?? index} type="button" onClick={() => { setGalleryIdx(index); if (img.image) setZoomedImage({ image: img.image, alt: img.alt ?? activeItem.name }); }} className={`h-10 w-10 overflow-hidden rounded border ${index === galleryIdx ? "border-red-400" : "border-white/30"}`} aria-label={`${locale === "en" ? "Open image" : "باز کردن تصویر"} ${index + 1}`}>
+                                  <button
+                                    key={`${img.id}-${index}`}
+                                    type="button"
+                                    onClick={() => {
+                                      setGalleryIdx(index);
+                                      setZoomedImage({ image: img.image, alt: img.alt ?? activeItem.name });
+                                    }}
+                                    className={`h-10 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded border ${index === galleryIdx ? "border-red-400" : "border-white/30"}`}
+                                    aria-label={`${locale === "en" ? "Open image" : "باز کردن تصویر"} ${index + 1}`}
+                                  >
                                     <SafeImg src={img.image} alt={img.alt ?? activeItem.name} className="h-full w-full object-cover" />
                                   </button>
                                 ))}
-                              </div>
+                              </nav>
                               <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2" dir="ltr">
                                 <button
                                   onClick={() => setGalleryIdx((i) => Math.max(0, i - 1))}
@@ -608,6 +604,8 @@ export default function SectionShop({
                           </div>
                         </div>
                         <button
+                          type="button"
+                          autoFocus
                           onClick={() => setModalId(null)}
                           className="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-3 py-2 text-xs text-red-50/80 transition"
                           style={{ fontFamily: "'Vazirmatn', sans-serif" }}
@@ -660,31 +658,29 @@ export default function SectionShop({
                     </div>
                   </div>
                   <div className="absolute top-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-700 to-transparent opacity-60" />
-                </motion.div>
-              </motion.div>
+              </ViewportDialog>
             )}
-          </AnimatePresence>
-          , document.body) : null}
-          {typeof document !== "undefined" ? createPortal(
-          <AnimatePresence>
             {zoomedImage && (
-              <motion.div
-                className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                onClick={() => setZoomedImage(null)}
+              <ViewportDialog
+                label={zoomedImage.alt}
+                dir={dialogDir}
+                onClose={() => setZoomedImage(null)}
+                className="h-fit max-h-[calc(100dvh-2rem)] w-fit max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-black text-white shadow-2xl"
               >
-                <motion.img
+                <img
                   src={zoomedImage.image}
                   alt={zoomedImage.alt}
-                  className="max-h-[90vh] max-w-[95vw] object-contain rounded-xl shadow-2xl"
-                  initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
-                  onClick={(event) => event.stopPropagation()}
+                  className="block max-h-[90dvh] max-w-full object-contain"
                 />
-                <button type="button" onClick={() => setZoomedImage(null)} className="absolute top-5 end-5 rounded-full bg-white/10 px-4 py-2 text-white hover:bg-white/20">×</button>
-              </motion.div>
+                <button
+                  type="button"
+                  autoFocus
+                  aria-label={ui.close}
+                  onClick={() => setZoomedImage(null)}
+                  className="absolute top-3 end-3 rounded-full bg-black/75 px-3 py-1.5 text-xl text-white hover:bg-black"
+                >×</button>
+              </ViewportDialog>
             )}
-          </AnimatePresence>
-          , document.body) : null}
         </motion.div>
       </motion.div>
 

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Member } from "@/types/api";
 import SafeImg from "@/app/components/ui/SafeImg";
+import AcademyPlaque, { isAcademyMember } from "@/app/components/ui/AcademyPlaque";
 
 interface Category {
   id: number;
@@ -136,23 +137,25 @@ export default function MembersPageClient({ members, categories, locale }: Props
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {filtered.map((member) => (
+            {filtered.map((member) => isAcademyMember(member) ? (
+              <AcademyPlaque key={member.id} member={member} rtl={isRtl} />
+            ) : (
               <button
                 type="button"
                 onClick={() => setSelectedMember(member)}
                 aria-label={member.name}
                 key={member.id}
-                className={`flex flex-col items-center border rounded-2xl p-4 hover:border-red-800/40 transition-colors duration-300 ${isAcademyMember(member) ? "bg-[#f6f1e7] border-red-900/25 text-black" : "bg-[#0a0a0a] border-red-900/15"}`}
+                className="flex flex-col items-center rounded-2xl border border-red-900/15 bg-[#0a0a0a] p-4 transition-colors duration-300 hover:border-red-800/40"
               >
                 {member.image ? (
                   <SafeImg
                     src={member.image}
                     alt={member.name}
-                    className={`mb-3 h-20 w-20 border border-red-900/30 object-cover ${isAcademyMember(member) ? "rounded-none h-24 w-16" : "rounded-full"}`}
+                    className="mb-3 h-20 w-20 rounded-full border border-red-900/30 object-cover"
                   />
                 ) : null}
                 <h3
-                  className={`text-sm font-bold text-center break-words mb-0.5 ${isAcademyMember(member) ? "text-black/80" : "text-red-100"}`}
+                  className="mb-0.5 break-words text-center text-sm font-bold text-red-100"
                   style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                 >
                   {member.name}
@@ -198,8 +201,9 @@ export default function MembersPageClient({ members, categories, locale }: Props
       </main>
       {selectedMember ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" onClick={() => setSelectedMember(null)}>
-          <div className={`relative w-full ${isAcademyMember(selectedMember) ? "max-w-2xl bg-[#f6f1e7] text-black" : "max-w-xl bg-[#ead9b8] text-black"} rounded-2xl border border-red-900/50 p-6 shadow-2xl`} onClick={(event) => event.stopPropagation()}>
-            {!isAcademyMember(selectedMember) && <><div className="absolute -top-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#9b6b32] to-[#3a2110]" /><div className="absolute -bottom-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#3a2110] to-[#9b6b32]" /></>}
+          <div className="relative w-full max-w-xl rounded-2xl border border-red-900/50 bg-[#ead9b8] p-6 text-black shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="absolute -top-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#9b6b32] to-[#3a2110]" />
+            <div className="absolute -bottom-3 inset-x-8 h-6 rounded-full bg-gradient-to-b from-[#3a2110] to-[#9b6b32]" />
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">{selectedMember.image ? <SafeImg src={selectedMember.image} alt={selectedMember.name} className="h-20 w-20 rounded-full border-2 border-red-900/30 object-cover" /> : null}<div><h3 className="text-xl font-bold break-words">{selectedMember.name}</h3><p className="mt-1 text-sm text-red-700 font-mono">{selectedMember.code}</p></div></div>
               <button type="button" className="text-gray-400 hover:text-white" onClick={() => setSelectedMember(null)} aria-label={isRtl ? "بستن" : "Close"}>×</button>
@@ -212,8 +216,4 @@ export default function MembersPageClient({ members, categories, locale }: Props
       ) : null}
     </div>
   );
-}
-
-function isAcademyMember(member: Member) {
-  return /اعضا|academy/i.test(member.level ?? "");
 }

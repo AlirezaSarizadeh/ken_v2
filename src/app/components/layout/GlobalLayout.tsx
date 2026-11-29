@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { GlobalMessages } from "../../../types/messages";
@@ -161,16 +161,10 @@ export default function GlobalLayout({
   const brandTitle = t.brand?.title ?? "آکادمی کن‌جوتسو";
   const brandSubtitle = t.brand?.subtitle ?? "Kenjutsu Academy";
 
-  const navLinks = useMemo(
-    () =>
-      t.navLinks ?? [
-        { name: "وبلاگ", path: "/blog" },
-        { name: "عضویت", path: "/join" },
-        { name: "اعضای آکادمی", path: "/members" },
-        { name: "دوره‌ها", path: "/courses" },
-      ],
-    [t.navLinks]
-  );
+  const navLinks = (t.navLinks ?? [
+    { name: "وبلاگ", path: "/blog" },
+    { name: "عضویت", path: "/join" },
+  ]).filter(({ path }) => path !== "/members" && path !== "/courses");
 
   const backHomeText = t.backHome ?? "بازگشت به خانه";
 

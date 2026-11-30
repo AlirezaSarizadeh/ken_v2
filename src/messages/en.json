@@ -329,69 +329,10 @@
   "Section5": {
     "allKey": "All",
     "heading": { "title": "Dojo Treasury", "subtitle": "Artifacts & Weapons" },
-    "categories": ["All", "Weapons", "Training Weapons", "Armor", "Art"],
-    "items": [
-      {
-        "id": 1,
-        "name": "Ancient Katana",
-        "kanji": "刀",
-        "description": "A Tamahagane steel blade, a relic from battles of the Edo era.",
-        "origin": "Edo period",
-        "material": "Tamahagane steel",
-        "image": "/katana.jpg",
-        "category": "Weapons"
-      },
-      {
-        "id": 2,
-        "name": "Bamboo Shinai",
-        "kanji": "竹刀",
-        "description": "A Kendo practice sword—symbol of discipline and sportsmanship.",
-        "origin": "Kyoto",
-        "material": "Bamboo, leather",
-        "image": "/shinai.jpg",
-        "category": "Training Weapons"
-      },
-      {
-        "id": 3,
-        "name": "Wooden Bokken",
-        "kanji": "木剣",
-        "description": "A white oak wooden sword for kata practice and focus training.",
-        "origin": "Okinawa",
-        "material": "White oak wood",
-        "image": "/bokken.jpg",
-        "category": "Training Weapons"
-      },
-      {
-        "id": 4,
-        "name": "Menpo Mask",
-        "kanji": "面",
-        "description": "A fearsome warrior mask for protection and intimidation.",
-        "origin": "Sengoku period",
-        "material": "Iron & lacquer",
-        "image": "/menpo.jpg",
-        "category": "Armor"
-      },
-      {
-        "id": 5,
-        "name": "Bushido Calligraphy",
-        "kanji": "書道",
-        "description": "Black-ink artwork reflecting the warrior’s spirit and way.",
-        "origin": "Tokyo",
-        "material": "Washi paper",
-        "image": "/calligraphy.jpg",
-        "category": "Art"
-      },
-      {
-        "id": 6,
-        "name": "Yoroi Armor",
-        "kanji": "鎧",
-        "description": "Full commander armor—where artistry meets resilience.",
-        "origin": "Sengoku period",
-        "material": "Iron, silk",
-        "image": "/armor.jpg",
-        "category": "Armor"
-      }
-    ]
+    "empty": "No gallery items have been added yet.",
+    "emptyCategory": "There are no items in this category yet.",
+    "loadError": "Could not load the gallery.",
+    "categoryLabel": "Gallery categories"
   },
   "SectionMembers": {
     "heading": {

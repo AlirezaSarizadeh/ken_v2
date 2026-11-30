@@ -24,6 +24,19 @@ const fallback: Record<Locale, KatoriArticle[]> = {
 
 function isLocale(value: string): value is Locale { return value === "fa" || value === "en"; }
 
+function pageContentAsText(content: unknown): string {
+  if (typeof content !== "string") return "";
+  const entities: Record<string, string> = {
+    amp: "&", apos: "'", "#39": "'", gt: ">", lt: "<", nbsp: " ", quot: '"',
+  };
+  return content
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(p|div|li|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&([\w#]+);/g, (original, name) => entities[name] ?? original)
+    .trim();
+}
+
 async function getArticles(locale: Locale): Promise<KatoriArticle[]> {
   const result = await apiFetch<any>("/katori", locale, { next: { revalidate: 60 } });
   const articles = Array.isArray(result.data?.articles) ? result.data.articles : [];
@@ -34,7 +47,15 @@ async function getArticles(locale: Locale): Promise<KatoriArticle[]> {
     image: article.image ?? null,
     kanji: article.japanese_title ?? null,
   })) : fallback[locale]) as KatoriArticle[];
-  const longform = KATORI_ARTICLE[locale];
+  const builtIn = KATORI_ARTICLE[locale];
+  const page = result.data?.page;
+  const longform: KatoriArticle = {
+    id: builtIn.id,
+    title: page?.title?.trim() || builtIn.title,
+    content: pageContentAsText(page?.content) || builtIn.content,
+    image: page?.image ?? null,
+    kanji: page?.japanese_title ?? null,
+  };
   return [longform, ...mapped.filter((article) => String(article.id) !== String(longform.id))];
 }
 

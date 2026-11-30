@@ -207,6 +207,8 @@ export interface KatoriData {
   slides?: KatoriSlide[] | null;
   title?: string | null;
   subtitle?: string | null;
+  image?: string | null;
+  kanji?: string | null;
 }
 
 // ── Articles ─────────────────────────────────────────────────────────────────

@@ -123,28 +123,16 @@ export default function Section8({
   }, [t?.header?.titlePart1, t?.header?.titlePart2, t?.master?.titlePrefix, t?.master?.name]);
   const locale = inferredIsEn ? "en" : "fa";
 
-  const SLIDE_DATA = useMemo(() => {
-    const longform = KATORI_ARTICLE[inferredIsEn ? "en" : "fa"];
-    const fromApi = apiData?.katoriData?.slides?.filter(Boolean).map((s: any, i: number) => ({
-      id: s.id ?? i + 1,
-      title: i === 0 ? longform.title : s.title ?? "",
-      desc: i === 0 ? longform.content.slice(0, 260) + "…" : s.desc ?? s.description ?? "",
-      image: s.image ?? s.thumbnail ?? "",
-      kanji: s.kanji ?? "",
-    }));
-    // The public Katori landing section is intentionally a single entry point.
-    // The secondary practice cards are managed as articles and should not be
-    // rendered as duplicate slider sections here.
-    if (fromApi?.length) return fromApi.slice(0, 1) as Slide[];
-    const fromJson = t?.slides?.filter(Boolean).map((slide: any, i: number) => i === 0
-      ? { ...slide, id: slide.id ?? 1, title: longform.title, desc: longform.content.slice(0, 260) + "…" }
-      : slide);
-    if (fromJson?.length) return fromJson.slice(0, 1);
-    const fallbackSlides = inferredIsEn ? FALLBACK_SLIDES_EN : FALLBACK_SLIDES_FA;
-    return fallbackSlides.slice(0, 1).map((slide, i) => i === 0
-      ? { ...slide, title: longform.title, desc: longform.content.slice(0, 260) + "…" }
-      : slide);
-  }, [apiData?.katoriData?.slides, t?.slides, inferredIsEn]);
+  const longform = KATORI_ARTICLE[locale];
+  const firstSlide = t?.slides?.[0] ?? (inferredIsEn ? FALLBACK_SLIDES_EN[0] : FALLBACK_SLIDES_FA[0]);
+  const katoriPage = apiData?.katoriData;
+  const SLIDE_DATA: Slide[] = [{
+    id: longform.id,
+    title: katoriPage?.title || longform.title,
+    desc: katoriPage?.subtitle || longform.content.slice(0, 260) + "…",
+    image: katoriPage?.image || firstSlide.image,
+    kanji: katoriPage?.kanji || firstSlide.kanji,
+  }];
 
   
 
@@ -324,7 +312,7 @@ export default function Section8({
                 className="mySwiper w-full h-full py-4"
                 onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               >
-                {SLIDE_DATA.map((slide: any) => (
+                {SLIDE_DATA.map((slide) => (
                   <SwiperSlide
                     key={slide.id}
                     className="rounded-lg overflow-hidden bg-[#0c0c0c] border-[1px] border-[#2a0a0a] shadow-[0_5px_20px_-5px_rgba(0,0,0,1)]"

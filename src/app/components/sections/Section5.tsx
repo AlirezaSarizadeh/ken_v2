@@ -1,86 +1,10 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import type { GlobalMessages } from "@/types/messages";
-import type { DojoApiData } from "@/types/api";
+import type { DojoApiData, GalleryItem } from "@/types/api";
 import SafeImg from "@/app/components/ui/SafeImg";
-
-const FALLBACK_CATEGORIES_FA = ["همه", "سلاح", "سلاح تمرینی", "زره", "هنر"];
-
-const FALLBACK_ITEMS_FA = [
-  {
-    id: 1,
-    name: "کاتانای باستانی",
-    kanji: "刀",
-    description: "تیغه‌ای از فولاد تاماهاگانه، بازمانده از نبردهای دوران ادو.",
-    origin: "دوره ادو",
-    material: "فولاد تاماهاگانه",
-    image: "/katana.jpg",
-    category: "سلاح",
-  },
-  {
-    id: 2,
-    name: "شینای بامبو",
-    kanji: "竹刀",
-    description: "شمشیر تمرینی کندو، نماد انضباط و روحیه ورزشکاری.",
-    origin: "کیوتو",
-    material: "بامبو، چرم",
-    image: "/shinai.jpg",
-    category: "سلاح تمرینی",
-  },
-  {
-    id: 3,
-    name: "بُکُن چوبی",
-    kanji: "木剣",
-    description: "شمشیر چوب بلوط برای تمرین کاتا و تقویت تمرکز.",
-    origin: "اوکیناوا",
-    material: "چوب بلوط سفید",
-    image: "/bokken.jpg",
-    category: "سلاح تمرینی",
-  },
-  {
-    id: 4,
-    name: "ماسک منپو",
-    kanji: "面",
-    description: "ماسک ترسناک جنگجویان برای محافظت و ایجاد رعب در دل دشمن.",
-    origin: "دوره سنگوکو",
-    material: "آهن و لاک",
-    image: "/menpo.jpg",
-    category: "زره",
-  },
-  {
-    id: 5,
-    name: "کالوگرافی بوشیدو",
-    kanji: "書道",
-    description: "اثر هنری با مرکب سیاه، نمایانگر روح و طریقت جنگجو.",
-    origin: "توکیو",
-    material: "کاغذ واشی",
-    image: "/calligraphy.jpg",
-    category: "هنر",
-  },
-  {
-    id: 6,
-    name: "زره یوروی",
-    kanji: "鎧",
-    description: "زره کامل فرماندهان، ترکیبی از هنر و استحکام.",
-    origin: "دوره سنگوکو",
-    material: "آهن، ابریشم",
-    image: "/armor.jpg",
-    category: "زره",
-  },
-];
-
-type GalleryItem = {
-  id: number;
-  name: string;
-  kanji: string;
-  description: string;
-  origin: string;
-  material: string;
-  image: string;
-  category: string;
-};
 
 export default function Section5({
   exiting,
@@ -91,48 +15,37 @@ export default function Section5({
   messages?: GlobalMessages;
   apiData?: DojoApiData;
 }) {
-  const t = messages?.Section5 as any;
+  const t = messages?.Section5;
 
   const [isSectionOpen, setIsSectionOpen] = useState(false);
 
-  const allKey: string = t?.allKey ?? "همه";
-
-  const CATEGORIES: string[] = useMemo(() => {
-    // Gallery categories were part of the legacy presentation. The new site
-    // presents the complete collection in one responsive grid.
-    return [allKey];
-  }, [apiData?.galleryCategories, t?.categories, allKey]);
-
-  const GALLERY_ITEMS: GalleryItem[] = useMemo(() => {
-    const fromApi = apiData?.galleryItems?.filter(Boolean).map((item: any) => ({
-      id: item.id ?? Math.random(),
-      name: item.title ?? item.name ?? "",
-      kanji: item.kanji ?? "",
-      description: item.description ?? "",
-      origin: item.origin ?? "",
-      material: item.material ?? "",
-      image: item.image ?? item.thumbnail ?? "",
-      category: item.category ?? "",
-    }));
-    if (fromApi?.length) return fromApi as GalleryItem[];
-    const fromJson = t?.items?.filter(Boolean);
-    return fromJson?.length ? fromJson : (FALLBACK_ITEMS_FA as GalleryItem[]);
-  }, [apiData?.galleryItems, t?.items]);
+  const categories = [
+    { id: null, title: t?.allKey ?? "همه" },
+    ...(apiData?.galleryCategories ?? []).flatMap(({ id, title, name, slug }) => {
+      const label = title || name || slug;
+      return id != null && label ? [{ id, title: label }] : [];
+    }),
+  ];
+  const items = (apiData?.galleryItems ?? []).filter(
+    (item): item is GalleryItem & { id: number } => typeof item.id === "number",
+  );
 
   const headingTitle: string = t?.heading?.title ?? "گنجینه دوجو";
   const headingSubtitle: string = t?.heading?.subtitle ?? "Artifacts & Weapons";
 
-  const [activeCategory, setActiveCategory] = useState<string>(allKey);
+  const [activeCategory, setActiveCategory] = useState<number | null>(null);
   const [hoveredItem, setHoveredItem] = useState<number | null>(null);
   const [lightboxId, setLightboxId] = useState<number | null>(null);
 
-  useEffect(() => {
-    setActiveCategory((prev) => (CATEGORIES.includes(prev) ? prev : allKey));
-  }, [allKey, CATEGORIES]);
-
-  const safeActiveCategory = CATEGORIES.includes(activeCategory) ? activeCategory : allKey;
-
-  const filteredItems = GALLERY_ITEMS;
+  const selectedCategory = categories.some(({ id }) => id === activeCategory) ? activeCategory : null;
+  const filteredItems = selectedCategory === null
+    ? items
+    : items.filter(({ category_id }) => category_id === selectedCategory);
+  const emptyMessage = apiData?.galleryItems == null
+    ? (t?.loadError ?? "دریافت گالری ممکن نشد.")
+    : selectedCategory === null
+      ? (t?.empty ?? "هنوز آیتمی در گالری ثبت نشده است.")
+      : (t?.emptyCategory ?? "این دسته هنوز آیتمی ندارد.");
 
   const lightboxItem = lightboxId !== null ? filteredItems.find((i) => i.id === lightboxId) ?? null : null;
   const lightboxIdx = lightboxId !== null ? filteredItems.findIndex((i) => i.id === lightboxId) : -1;
@@ -206,25 +119,27 @@ export default function Section5({
               </span>
             </h2>
 
-            <div className="flex flex-nowrap overflow-x-auto pb-1 justify-start md:justify-center gap-2 md:gap-4 relative z-20 scrollbar-none px-1" style={{ scrollbarWidth: "none" }}>
-              {CATEGORIES.map((category) => (
+            <div role="group" aria-label={t?.categoryLabel ?? "دسته‌بندی‌های گالری"} className="relative z-20 flex w-full flex-wrap justify-center gap-2 px-1 md:gap-4">
+              {categories.map((category) => (
                 <button
-                  key={category}
-                  onClick={() => setActiveCategory(category)}
+                  key={category.id ?? "all"}
+                  type="button"
+                  aria-pressed={selectedCategory === category.id}
+                  onClick={() => setActiveCategory(category.id)}
                   className={`
                     relative px-4 py-2 rounded-full text-sm transition-colors duration-300
-                    ${safeActiveCategory === category ? "text-white" : "text-gray-500 hover:text-gray-300"}
+                    ${selectedCategory === category.id ? "text-white" : "text-gray-400 hover:text-gray-200"}
                   `}
                   style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                 >
-                  {safeActiveCategory === category && (
+                  {selectedCategory === category.id && (
                     <motion.div
                       layoutId="activeFilter"
                       className="absolute inset-0 bg-red-900/40 border border-red-700/50 rounded-full"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                     />
                   )}
-                  <span className="relative z-10">{category}</span>
+                  <span className="relative z-10">{category.title}</span>
                 </button>
               ))}
             </div>
@@ -232,6 +147,9 @@ export default function Section5({
 
           {/* Gallery Grid */}
           <div className="flex-1 p-6 md:p-10 overflow-y-scroll moz">
+            {filteredItems.length === 0 && (
+              <p role="status" className="py-8 text-center text-sm text-gray-300">{emptyMessage}</p>
+            )}
             <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" layout>
               <AnimatePresence mode="popLayout">
                 {filteredItems.map((item) => (
@@ -249,15 +167,12 @@ export default function Section5({
                   >
                     <div className="absolute inset-0 overflow-hidden">
                       <SafeImg
-                        src={item.image}
-                        alt={item.name}
+                        src={item.image ?? item.thumbnail}
+                        alt={item.title ?? ""}
                         className={`
                           w-full h-full object-cover transition-all duration-700
                           ${hoveredItem === item.id ? "scale-110" : "scale-100 grayscale-[50%] sepia-[30%] brightness-75"}
                         `}
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = `https://picsum.photos/seed/artifact${item.id}/400/300.jpg`;
-                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-70" />
                     </div>
@@ -266,9 +181,6 @@ export default function Section5({
                     <div className="absolute bottom-2 start-2 w-8 h-8 border-b-2 border-s-2 border-red-500/0 group-hover:border-red-500/50 transition-all duration-500 rounded-bl-lg" />
 
                     <div className="absolute inset-0 p-6 flex flex-col justify-end">
-                      <div className="absolute top-4 end-4 text-6xl text-white/5 font-black group-hover:text-red-600/10 transition-colors duration-500 select-none">
-                        {item.kanji}
-                      </div>
 
                       <motion.div
                         animate={{ y: hoveredItem === item.id ? 0 : 10 }}
@@ -278,25 +190,7 @@ export default function Section5({
                           className="text-xl font-bold text-white mb-1 drop-shadow-md flex items-center gap-2"
                           style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                         >
-                          {item.name}
-                          {hoveredItem === item.id && (
-                            <motion.span
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              className="text-xs text-amber-500 border border-amber-500/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="w-3.5 h-3.5 opacity-80"
-                                aria-hidden="true"
-                              >
-                                <path d="M12 2c3.866 0 7 3.134 7 7 0 5.25-7 13-7 13S5 14.25 5 9c0-3.866 3.134-7 7-7Zm0 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
-                              </svg>
-                              {item.origin}
-                            </motion.span>
-                          )}
+                          {item.title}
                         </h3>
 
                         <p
@@ -307,26 +201,6 @@ export default function Section5({
                         >
                           {item.description}
                         </p>
-
-                        <div
-                          className={`mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-gray-400 transition-all duration-300 ${
-                            hoveredItem === item.id ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-                          }`}
-                        >
-                          <span className="inline-flex items-center gap-1">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                              className="w-3.5 h-3.5 opacity-70"
-                              aria-hidden="true"
-                            >
-                              <path d="M12 2 2 7v10l10 5 10-5V7L12 2Zm0 2.18L19.764 8 12 11.82 4.236 8 12 4.18ZM4 9.618l7 3.5V20.7l-7-3.5V9.618Zm9 11.082v-7.582l7-3.5V17.2l-7 3.5Z" />
-                            </svg>
-                            {item.material}
-                          </span>
-                          <span className="text-red-400 font-mono">ID: 00{item.id}</span>
-                        </div>
                       </motion.div>
                     </div>
                   </motion.div>
@@ -361,8 +235,8 @@ export default function Section5({
 
               <div className="relative w-full max-h-[65vh] overflow-hidden bg-black flex items-center justify-center">
                 <SafeImg
-                  src={lightboxItem.image}
-                  alt={lightboxItem.name}
+                  src={lightboxItem.image ?? lightboxItem.thumbnail}
+                  alt={lightboxItem.title ?? ""}
                   className="w-full max-h-[65vh] object-contain"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent pointer-events-none opacity-50" />
@@ -374,15 +248,7 @@ export default function Section5({
                     className="text-lg font-bold text-white mb-1 truncate"
                     style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                   >
-                    {lightboxItem.name}
-                    {lightboxItem.kanji && (
-                      <span
-                        className="ms-2 text-red-900/50 text-2xl align-middle"
-                        style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-                      >
-                        {lightboxItem.kanji}
-                      </span>
-                    )}
+                    {lightboxItem.title}
                   </h3>
                   {lightboxItem.description && (
                     <p

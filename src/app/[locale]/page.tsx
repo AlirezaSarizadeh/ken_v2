@@ -212,7 +212,6 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
 
   // ── /gallery → GalleryItem[] ──────────────────────────────────────────────
   // Actual shape: { categories: [{ id, title, slug, items: [{ id, title, overlay_title, slug, image, short_description }] }] }
-  // Use cat.title (not slug) for category so the gallery filter can match against category titles
   const galleryItems = rawGallery && Array.isArray(rawGallery.categories)
     ? rawGallery.categories.flatMap((cat: any) =>
         Array.isArray(cat.items)
@@ -223,6 +222,7 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
               image: item.image ?? null,
               thumbnail: item.image ?? null,
               category: cat.title ?? cat.slug ?? null,
+              category_id: cat.id ?? null,
               description: item.short_description ?? null,
             }))
           : []
@@ -231,7 +231,8 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
 
   // ── /gallery-categories → GalleryCategory[] ──────────────────────────────
   // Actual shape: { items: [{ id, title, slug, sort_order }] }
-  const rawGalleryCatsItems = extractItems<any>(rawGalleryCats);
+  const rawGalleryCatsItems = extractItems<any>(rawGalleryCats) ??
+    (Array.isArray(rawGallery?.categories) ? rawGallery.categories : null);
   const galleryCategories = rawGalleryCatsItems?.map((c: any) => ({
     id: c.id ?? 0,
     title: c.title ?? "",
@@ -311,6 +312,8 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
       : null,
     title: rawKatori.page?.title ?? null,
     subtitle: rawKatori.page?.short_description ?? null,
+    image: rawKatori.page?.image ?? null,
+    kanji: rawKatori.page?.japanese_title ?? null,
     master: null,
   } : null;
 

@@ -215,11 +215,15 @@ export type GlobalMessages = {
   };
 
   Section5?: {
+    allKey?: string;
+    empty?: string;
+    emptyCategory?: string;
+    loadError?: string;
+    categoryLabel?: string;
     heading?: {
       title?: string;
       subtitle?: string;
     };
-    categories?: string[];
   };
 
   BlogPage?: {

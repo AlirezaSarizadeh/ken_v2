@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiFetch } from "../../../../../lib/api";
 import { KATORI_ARTICLE } from "../../../../../content/longformContent";
+import { katoriSectionPhotos } from "@/content/katoriPhotos";
 
 type Locale = "fa" | "en";
 type KatoriArticle = { id: number | string; title: string; content: string; image?: string | null; kanji?: string | null };
@@ -35,6 +37,30 @@ function pageContentAsText(content: unknown): string {
     .replace(/<[^>]*>/g, "")
     .replace(/&([\w#]+);/g, (original, name) => entities[name] ?? original)
     .trim();
+}
+
+function splitKatoriSections(content: string) {
+  const headings = [...content.matchAll(
+    /^[ \t]*(?:بخش[ \t]+(اول|دوم|سوم|چهارم|[۱-۴1-4])|Part[ \t]+([1-4]))[ \t]*[:：][^\r\n]*/gim
+  )];
+  if (headings.length !== katoriSectionPhotos.length) return null;
+
+  const order = ["اول", "دوم", "سوم", "چهارم"];
+  const digits = ["۱", "۲", "۳", "۴"];
+  const sections = [];
+  for (const [index, heading] of headings.entries()) {
+    const number = heading[1] ?? heading[2];
+    if (number !== order[index] && number !== digits[index] && number !== String(index + 1)) return null;
+    const headingText = heading[0].trim();
+    const body = content.slice(heading.index + heading[0].length, headings[index + 1]?.index).trim();
+    const titleOnNextLine = /[:：]$/.test(headingText) ? body.match(/^([^\r\n]+)\r?\n[ \t]*\r?\n/) : null;
+    sections.push({
+      heading: titleOnNextLine ? `${headingText} ${titleOnNextLine[1].trim()}` : headingText,
+      body: titleOnNextLine ? body.slice(titleOnNextLine[0].length).trimStart() : body,
+      photos: katoriSectionPhotos[index],
+    });
+  }
+  return { intro: content.slice(0, headings[0].index).trim(), sections };
 }
 
 async function getArticles(locale: Locale): Promise<KatoriArticle[]> {
@@ -72,6 +98,10 @@ export default async function KatoriArticlePage({ params }: { params: Promise<{ 
   const isRtl = locale === "fa";
   const article = (await getArticles(locale)).find((item) => String(item.id) === id);
   if (!article) notFound();
+  const articleSections = id === String(KATORI_ARTICLE[locale].id)
+    ? splitKatoriSections(article.content)
+    : null;
+  const proseClass = "whitespace-pre-line text-base leading-loose text-gray-300 md:text-lg";
 
   return (
     <div className="relative min-h-screen bg-[#050505] py-20 md:py-28" dir={isRtl ? "rtl" : "ltr"}>
@@ -87,7 +117,33 @@ export default async function KatoriArticlePage({ params }: { params: Promise<{ 
               {article.kanji ? <span className="text-5xl text-red-900/50">{article.kanji}</span> : null}
               <h1 className="text-3xl font-bold leading-relaxed text-red-100 md:text-5xl">{article.title}</h1>
             </div>
-            <p className="whitespace-pre-line text-base leading-loose text-gray-300 md:text-lg">{article.content}</p>
+            {articleSections ? (
+              <div className="space-y-12">
+                {articleSections.intro && <p className={proseClass}>{articleSections.intro}</p>}
+                {articleSections.sections.map(({ heading, body, photos }, index) => {
+                  const headingId = `katori-section-${index + 1}`;
+                  return (
+                    <section key={headingId} aria-labelledby={headingId}>
+                      <h2 id={headingId} className="mb-4 text-xl font-bold leading-relaxed text-red-100 md:text-2xl">{heading}</h2>
+                      {body && <p className={proseClass}>{body}</p>}
+                      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        {photos.map((photo) => (
+                          <li key={photo.image.src} className="relative aspect-[4/3] overflow-hidden rounded-xl border border-red-900/35 bg-black">
+                            <Image
+                              src={photo.image}
+                              alt={photo[locale]}
+                              fill
+                              sizes="(min-width: 896px) 248px, (min-width: 640px) 28vw, 88vw"
+                              className="object-contain"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })}
+              </div>
+            ) : <p className={proseClass}>{article.content}</p>}
           </div>
         </article>
       </main>

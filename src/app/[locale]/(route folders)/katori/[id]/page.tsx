@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiFetch } from "../../../../../lib/api";
 import { KATORI_ARTICLE } from "../../../../../content/longformContent";
 import { katoriSectionPhotos } from "@/content/katoriPhotos";
+import KatoriPhotoStrip from "@/app/components/ui/KatoriPhotoStrip";
 
 type Locale = "fa" | "en";
 type KatoriArticle = { id: number | string; title: string; content: string; image?: string | null; kanji?: string | null };
@@ -126,19 +126,7 @@ export default async function KatoriArticlePage({ params }: { params: Promise<{ 
                     <section key={headingId} aria-labelledby={headingId}>
                       <h2 id={headingId} className="mb-4 text-xl font-bold leading-relaxed text-red-100 md:text-2xl">{heading}</h2>
                       {body && <p className={proseClass}>{body}</p>}
-                      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        {photos.map((photo) => (
-                          <li key={photo.image.src} className="relative aspect-[4/3] overflow-hidden rounded-xl border border-red-900/35 bg-black">
-                            <Image
-                              src={photo.image}
-                              alt={photo[locale]}
-                              fill
-                              sizes="(min-width: 896px) 248px, (min-width: 640px) 28vw, 88vw"
-                              className="object-contain"
-                            />
-                          </li>
-                        ))}
-                      </ul>
+                      <KatoriPhotoStrip rtl={isRtl} photos={photos.map((photo) => ({ image: photo.image, alt: photo[locale] }))} />
                     </section>
                   );
                 })}

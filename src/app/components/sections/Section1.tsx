@@ -42,7 +42,7 @@ export default function Section1({
       title: s.title ?? "",
       desc: s.desc ?? s.description ?? "",
       image: s.image ?? "",
-      kanji: s.kanji ?? "",
+      slug: s.slug,
     }));
     if (fromApi?.length) return fromApi;
     const fromJson = t?.slides?.filter(Boolean);
@@ -62,22 +62,12 @@ export default function Section1({
   const masterAlt = t?.master?.imageAlt ?? "Shihan";
   // API hero.image replaces static shihan photo when available
   const masterImage = (home?.master as any)?.image ?? null;
-  const masterButtonText = (home?.master as any)?.button_text ?? null;
-  const masterButtonUrl = (home?.master as any)?.button_url ?? null;
-
   const pathname = usePathname();
   const locale = pathname?.split("/")[1] === "en" ? "en" : "fa";
-  const fullButtonUrl = masterButtonUrl
-    ? (masterButtonUrl.startsWith("/en/") || masterButtonUrl.startsWith("/fa/")
-        ? masterButtonUrl
-        : `/${locale}${masterButtonUrl}`)
-    : null;
+  const masterButtonText = home?.master?.button_text || (locale === "fa" ? "شروع مسیر" : "Start the Path");
 
   const headerP1 = t?.header?.titlePart1 ?? "راه";
   const headerP2 = t?.header?.titlePart2 ?? "سامورایی";
-  const floatTop = t?.header?.floatingKanjiTop ?? "武";
-  const floatBottom = t?.header?.floatingKanjiBottom ?? "士";
-  const headerKanji = t?.header?.headerKanji ?? "侍";
 
   return (
     <div className="w-full min-h-full flex flex-col items-center justify-center relative py-12 md:py-0 overflow-hidden">
@@ -87,28 +77,10 @@ export default function Section1({
 
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/sec1_bg.webp')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/sec1_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.1 : 1, opacity: exiting ? 0.5 : 1 }}
           transition={{ duration: 0.8 }}
         />
-
-        <motion.div
-          className="hidden md:block absolute top-10 left-10 text-red-950/30 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, 15, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatTop}
-        </motion.div>
-
-        <motion.div
-          className="hidden md:block absolute bottom-5 right-5 text-red-950/30 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, -15, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatBottom}
-        </motion.div>
       </div>
 
       {/* Content Wrapper */}
@@ -206,15 +178,13 @@ export default function Section1({
                 {masterQuote}
                 <span className="absolute bottom-0 right-0 text-2xl text-red-800 opacity-50 translate-y-2">"</span>
               </p>
-              {fullButtonUrl && masterButtonText && (
-                <Link
-                  href={fullButtonUrl}
-                  className="mt-5 inline-block px-5 py-2 rounded-full border border-red-700/50 bg-red-900/30 hover:bg-red-800/50 text-red-100 text-sm font-bold transition-all duration-300"
-                  style={{ fontFamily: "'Vazirmatn', sans-serif" }}
-                >
-                  {masterButtonText}
-                </Link>
-              )}
+              <Link
+                href={`/${locale}/join`}
+                className="mt-5 inline-block px-5 py-2 rounded-full border border-red-700/50 bg-red-900/30 hover:bg-red-800/50 text-red-100 text-sm font-bold transition-all duration-300"
+                style={{ fontFamily: "'Vazirmatn', sans-serif" }}
+              >
+                {masterButtonText}
+              </Link>
             </motion.div>
           </div>
 
@@ -227,12 +197,6 @@ export default function Section1({
               <h2 className="text-2xl md:text-3xl font-bold text-red-50" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                 <span className="text-red-700">{headerP1}</span> {headerP2}
               </h2>
-              <span
-                className="text-6xl text-red-950/50 font-black select-none absolute start-0 -bottom-3 -z-10"
-                style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-              >
-                {headerKanji}
-              </span>
             </div>
 
             <div className="w-full max-w-[280px] sm:max-w-[320px] h-[420px] z-10">
@@ -254,13 +218,6 @@ export default function Section1({
                       <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/leather.png')] mix-blend-overlay z-20"></div>
 
                       <div className="h-[52%] relative group overflow-hidden border-b-2 border-red-900/50">
-                        <div
-                          className="absolute top-1 right-2 z-10 text-7xl text-red-950/80 font-black drop-shadow-lg select-none opacity-70"
-                          style={{ fontFamily: "'Noto Sans JP', sans-serif", transform: "rotate(-10deg)" }}
-                        >
-                          {slide.kanji}
-                        </div>
-
                         <SafeImg
                           src={slide.image}
                           alt={slide.title}
@@ -273,18 +230,25 @@ export default function Section1({
                         <div className="absolute bottom-0 inset-x-0 h-4 bg-gradient-to-t from-red-900/40 to-transparent"></div>
                       </div>
 
-                      <div className="h-[48%] p-5 flex flex-col justify-between relative z-10 bg-gradient-to-b from-[#0a0000] to-[#050505]">
+                      <div className="h-[48%] p-5 flex flex-col justify-between bg-gradient-to-b from-[#0a0000] to-[#050505]">
                         <div>
                           <div className="flex items-center gap-3 mb-3">
-                            <div className="w-8 h-8 flex items-center justify-center bg-red-900/20 border border-red-800/60 rounded-sm transform rotate-45">
+                            <div className="shrink-0 w-8 h-8 flex items-center justify-center bg-red-900/20 border border-red-800/60 rounded-sm transform rotate-45">
                               <span className="text-red-500 text-sm font-mono font-bold transform -rotate-45">0{slide.id}</span>
                             </div>
-                            <h3 className="text-xl font-bold text-red-50/90 tracking-wide" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
-                              {slide.title}
+                            <h3 className="line-clamp-2 text-lg font-bold text-red-50/90 tracking-wide" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
+                              {slide.slug ? (
+                                <Link
+                                  href={`/${locale}/blog/${slide.slug}`}
+                                  className="after:absolute after:inset-0 after:z-30 hover:text-red-300 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-red-500"
+                                >
+                                  {slide.title}
+                                </Link>
+                              ) : slide.title}
                             </h3>
                           </div>
                           <div className="w-full h-[2px] bg-gradient-to-r from-red-900/80 via-red-700/40 to-transparent mb-3 opacity-70"></div>
-                          <p className="text-red-100/60 text-sm leading-7 font-light" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
+                          <p className="line-clamp-3 text-red-100/75 text-sm leading-6 font-light" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                             {slide.desc}
                           </p>
                         </div>
@@ -382,7 +346,7 @@ export default function Section1({
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt="Open Samurai Scroll"
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

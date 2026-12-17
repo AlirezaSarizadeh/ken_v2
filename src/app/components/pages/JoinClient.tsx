@@ -59,6 +59,7 @@ export default function JoinClient({
           "شرکت در آزمون‌های ارتقاء درجه (Kyu/Dan)",
           "محیطی مبتنی بر احترام و انضباط (Rei)",
           "یادگیری اصولی تامشیگیری",
+          "آموزش کومی تاچی و هاتاشیای",
           "آموزش مکتب کاتوری شینتو ریو (تنها با صلاح‌دید شیهان اشرفی)",
         ]
       : [
@@ -67,6 +68,7 @@ export default function JoinClient({
           "Rank exams (Kyu/Dan)",
           "A culture of respect and discipline (Rei)",
           "Structured tameshigiri training",
+          "Kumi-tachi and Hatashiai training",
           "Katori Shinto-ryu training (only at Shihan Ashrafi’s discretion)",
         ]);
 
@@ -233,8 +235,6 @@ export default function JoinClient({
   // ✅ RTL/LTR fixes for alignment
   const textAlign = isRtl ? "text-right" : "text-left";
   const justify = isRtl ? "text-justify" : "text-left";
-  const kanjiPos = isRtl ? "right-10" : "left-10";
-
   const experienceOptions = useMemo(
     () =>
       options?.experience ?? [
@@ -256,19 +256,12 @@ export default function JoinClient({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center opacity-40"
-          style={{ backgroundImage: "url('/join-bg.jpg')" }}
+          style={{ backgroundImage: "url('/course_bg-clean.webp')" }}
           animate={{ scale: 1.05 }}
           transition={{ duration: 20, repeat: Infinity, repeatType: "mirror" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-transparent to-[#0a0a0a] z-0" />
 
-        {/* Big Kanji */}
-        <div className={`absolute top-20 ${kanjiPos} text-red-950/20 text-[12rem] font-black select-none z-0 leading-none`}>
-          入
-        </div>
-        <div className={`absolute top-64 ${kanjiPos} text-red-950/20 text-[12rem] font-black select-none z-0 leading-none`}>
-          会
-        </div>
       </div>
 
       {/* Main Card */}
@@ -352,7 +345,7 @@ export default function JoinClient({
               animate={{ opacity: 1, scale: 1 }}
             >
               <div className="w-24 h-24 rounded-full border-4 border-red-800 flex items-center justify-center bg-red-900/10 text-red-800 text-5xl font-black">
-                承
+                ✓
               </div>
               <h3 className="text-2xl font-bold text-red-900" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                 {successTitle}
@@ -594,9 +587,6 @@ export default function JoinClient({
                   <span className="absolute inset-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/leather.png')] opacity-30 mix-blend-overlay" />
                   <span className="relative font-bold text-lg" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                     {isLoading ? loadingText : submitText}
-                  </span>
-                  <span className="relative text-2xl font-black opacity-50 group-hover:opacity-100 transition-opacity">
-                    押
                   </span>
                 </motion.button>
               </div>

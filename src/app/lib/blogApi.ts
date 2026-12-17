@@ -1,3 +1,4 @@
+import { articlePresentation } from "@/content/articlePresentation";
 import { apiFetch } from "@/lib/api";
 import type { ArticleCategory } from "@/types/api";
 
@@ -46,7 +47,7 @@ interface RawArticle {
   category_slug?: string | null;
 }
 
-function normalizeArticle(a: RawArticle): BlogPost {
+function normalizeArticle(a: RawArticle, locale: string): BlogPost {
   const catObj = typeof a.category === "object" && a.category !== null ? a.category : null;
   const catSlug = catObj?.slug ?? (typeof a.category === "string" ? a.category : null) ?? a.category_slug ?? "";
   const catTitle = catObj?.title ?? catSlug;
@@ -57,7 +58,7 @@ function normalizeArticle(a: RawArticle): BlogPost {
 
   return {
     id: a.id ?? 0,
-    title: a.title ?? "",
+    ...articlePresentation(a, locale),
     slug: a.slug ?? String(a.id ?? ""),
     excerpt: a.short_description ?? a.excerpt ?? "",
     content: a.content ?? a.body ?? "",
@@ -65,7 +66,6 @@ function normalizeArticle(a: RawArticle): BlogPost {
     publishDate: a.published_at ?? a.created_at ?? "",
     category: catTitle,
     categorySlug: catSlug,
-    image: a.image ?? a.thumbnail ?? "",
     tags: Array.isArray(a.tags) ? a.tags : [],
     readTime: a.reading_time ?? a.read_time ?? 5,
   };
@@ -100,7 +100,7 @@ export async function getBlogPosts(locale = "fa", category?: string, search?: st
     console.log(`[BLOG] getBlogPosts(${locale}) → ${items.length} articles`);
   }
 
-  return items.filter(Boolean).map(normalizeArticle);
+  return items.filter(Boolean).map((article) => normalizeArticle(article, locale));
 }
 
 export async function getBlogPostBySlug(slug: string, locale = "fa"): Promise<BlogPost | null> {
@@ -114,7 +114,7 @@ export async function getBlogPostBySlug(slug: string, locale = "fa"): Promise<Bl
     console.log(`[BLOG] getBlogPostBySlug("${slug}", ${locale}) →`, raw?.title ?? "null");
   }
 
-  return normalizeArticle(raw);
+  return normalizeArticle(raw, locale);
 }
 
 export async function getRelatedBlogPosts(currentPostId: number, category: string, locale = "fa"): Promise<RelatedPost[]> {
@@ -133,9 +133,8 @@ export async function getRelatedBlogPosts(currentPostId: number, category: strin
     .slice(0, 3)
     .map((a) => ({
       id: a.id ?? 0,
-      title: a.title ?? "",
+      ...articlePresentation(a, locale),
       slug: a.slug ?? String(a.id ?? ""),
-      image: a.image ?? a.thumbnail ?? "",
       publishDate: a.published_at ?? a.created_at ?? "",
     }));
 }

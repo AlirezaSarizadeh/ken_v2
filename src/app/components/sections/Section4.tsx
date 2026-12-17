@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { GlobalMessages } from "@/types/messages";
 import type { DojoApiData } from "@/types/api";
@@ -55,6 +55,17 @@ export default function Section4({
 
   // selectedLevel = array index (not course ID)
   const [selectedLevel, setSelectedLevel] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const levelButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  function selectLevel(index: number) {
+    const opening = !expanded || selectedLevel !== index;
+    setSelectedLevel(index);
+    setExpanded(opening);
+    if (opening && window.matchMedia("(max-width: 767px)").matches) {
+      requestAnimationFrame(() => levelButtons.current[index]?.scrollIntoView({ block: "start" }));
+    }
+  }
+
   const [isSectionOpen, setIsSectionOpen] = useState(false);
   const [regModalOpen, setRegModalOpen] = useState(false);
   const t = messages?.Section4 as any;
@@ -107,13 +118,11 @@ export default function Section4({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/course_bg.webp')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/course_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
           initial={{ scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
-        <div className="absolute top-10 start-10 text-red-950/20 text-9xl font-black select-none z-0">級</div>
-        <div className="absolute bottom-10 end-10 text-red-950/20 text-9xl font-black select-none z-0">目</div>
       </div>
 
       {/* Content Wrapper */}
@@ -168,34 +177,50 @@ export default function Section4({
 
             <div className="space-y-4 relative z-10 mb-8">
               {COURSE_LEVELS.map((level: any, idx: number) => (
-                <button
-                  key={level.id}
-                  onClick={() => setSelectedLevel(idx)}
-                  className={`
-                    w-full flex items-center justify-between p-4 rounded-lg border-2 transition-all duration-300
-                    ${
-                      selectedLevel === idx
-                        ? "bg-red-950/30 border-red-800/60 shadow-[inset_0_0_20px_rgba(139,0,0,0.2)]"
-                        : "bg-[#151515] border-white/5 hover:border-red-900/30 hover:bg-[#1a1a1a]"
-                    }
-                  `}
-                >
-                  <div className="flex flex-col items-start">
-                    <span
-                      className={`text-lg font-bold ${selectedLevel === idx ? "text-white" : "text-gray-400"}`}
-                      style={{ fontFamily: "'Vazirmatn', sans-serif" }}
-                    >
-                      {level.title}
-                    </span>
-                    <span className="text-xs text-gray-500 mt-1">{level.duration}</span>
-                  </div>
-                  <span
-                    className={`text-3xl font-black ${selectedLevel === idx ? "text-red-600" : "text-gray-700"}`}
-                    style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
+                <div key={level.id}>
+                  <button
+                    type="button"
+                    ref={(button) => { levelButtons.current[idx] = button; }}
+                    aria-expanded={expanded && selectedLevel === idx}
+                    onClick={() => selectLevel(idx)}
+                    className={`
+                      scroll-mt-20 w-full flex items-center justify-between gap-2 p-4 rounded-lg border-2 transition-all duration-300
+                      ${
+                        selectedLevel === idx
+                          ? "bg-red-950/30 border-red-800/60 shadow-[inset_0_0_20px_rgba(139,0,0,0.2)]"
+                          : "bg-[#151515] border-white/5 hover:border-red-900/30 hover:bg-[#1a1a1a]"
+                      }
+                    `}
                   >
-                    {level.kanji}
-                  </span>
-                </button>
+                    <span className="flex flex-col items-start">
+                      <span
+                        className={`text-lg font-bold ${selectedLevel === idx ? "text-white" : "text-gray-400"}`}
+                        style={{ fontFamily: "'Vazirmatn', sans-serif" }}
+                      >
+                        {level.title}
+                      </span>
+                      <span className="text-xs text-gray-500 mt-1">{level.duration}</span>
+                    </span>
+                    <span aria-hidden className="text-xl text-red-300 md:hidden">
+                      {expanded && selectedLevel === idx ? "−" : "+"}
+                    </span>
+                  </button>
+                  {expanded && selectedLevel === idx && (
+                    <div className="mt-2 rounded-lg border border-red-900/40 bg-black/40 p-4 md:hidden">
+                      <p className="text-sm leading-7 text-gray-200">{level.description}</p>
+                      {level.image && <SafeImg src={level.image} alt={level.title} className="mt-3 w-full rounded-lg" />}
+                      {level.requirements?.length > 0 && (
+                        <p className="mt-3 text-sm text-gray-300"><strong>{prereqTitle}</strong> {level.requirements.join(locale === "fa" ? "، " : ", ")}</p>
+                      )}
+                      {level.skills?.length > 0 && (
+                        <p className="mt-3 text-sm text-gray-300"><strong>{skillsTitle}</strong> {level.skills.join(locale === "fa" ? "، " : ", ")}</p>
+                      )}
+                      <button type="button" className="mt-4 w-full rounded-md bg-red-900 py-3 text-sm text-white" onClick={() => setRegModalOpen(true)}>
+                        {enrollCta}
+                      </button>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
 
@@ -231,7 +256,7 @@ export default function Section4({
           </div>
 
           {/* RIGHT */}
-          <div className="w-full md:w-2/3 p-6 md:p-10 relative flex flex-col bg-[#0a0a0a]">
+          <div className="hidden md:flex md:w-2/3 md:p-10 relative flex-col bg-[#0a0a0a]">
             <div className="absolute inset-0 opacity-[0.02] bg-[url('https://www.transparenttextures.com/patterns/asfalt-dark.png')] pointer-events-none" />
 
             <AnimatePresence mode="wait">
@@ -243,18 +268,19 @@ export default function Section4({
                 transition={{ duration: 0.4 }}
                 className="h-full flex flex-col"
               >
-                <div className="relative w-full h-48 md:h-56 rounded-lg overflow-hidden border border-red-900/30 mb-6 group">
-                  <SafeImg
-                    src={COURSE_LEVELS[selectedLevel].image}
-                    alt={COURSE_LEVELS[selectedLevel].title}
-                    className="w-full h-full object-cover filter brightness-[0.7] contrast-125 group-hover:brightness-100 transition-all duration-700"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = `https://picsum.photos/seed/level${selectedLevel}/800/300.jpg`;
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-                </div>
-
+                {COURSE_LEVELS[selectedLevel].image && (
+                  <div className="relative w-full h-48 md:h-56 rounded-lg overflow-hidden border border-red-900/30 mb-6 group">
+                    <SafeImg
+                      src={COURSE_LEVELS[selectedLevel].image}
+                      alt={COURSE_LEVELS[selectedLevel].title}
+                      className="w-full h-full object-cover filter brightness-[0.7] contrast-125 group-hover:brightness-100 transition-all duration-700"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = `https://picsum.photos/seed/level${selectedLevel}/800/300.jpg`;
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+                  </div>
+                )}
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-4">
                     <h3
@@ -263,12 +289,6 @@ export default function Section4({
                     >
                       {COURSE_LEVELS[selectedLevel].title}
                     </h3>
-                    <span
-                      className="text-4xl text-red-900/40 select-none"
-                      style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-                    >
-                      {COURSE_LEVELS[selectedLevel].kanji}
-                    </span>
                   </div>
 
                   <p
@@ -278,7 +298,7 @@ export default function Section4({
                     {COURSE_LEVELS[selectedLevel].description}
                   </p>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 [&>div:has(ul:empty)]:hidden">
                     <div className="bg-white/5 p-4 rounded-lg border border-white/5">
                       <h4
                         className="text-red-400 text-sm font-bold mb-3 flex items-center gap-2"
@@ -403,7 +423,7 @@ export default function Section4({
         {/* Scroll Image Button */}
         <motion.button
           onClick={() => setIsSectionOpen(!isSectionOpen)}
-          className="pointer-events-auto relative group flex items-center justify-center outline-none cursor-pointer"
+          className={`pointer-events-auto relative group flex items-center justify-center outline-none cursor-pointer ${isSectionOpen ? "max-md:w-32 max-md:min-h-11" : ""}`}
           initial={{ y: 100 }}
           animate={{ y: exiting ? 100 : 0 }}
           transition={{ delay: 0.5, type: "spring", stiffness: 100, damping: 15 }}
@@ -419,7 +439,7 @@ export default function Section4({
           >
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt="Open Samurai Scroll"
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

@@ -36,7 +36,6 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
   }, [about?.tabs, t?.tabs]);
 
   const headingTitle = about?.heading?.title ?? t?.heading?.title ?? "درباره ما";
-  const headingKanji = about?.heading?.kanji ?? t?.heading?.kanji ?? "私たち";
   const foundedLabel = about?.founded?.label ?? t?.founded?.label ?? "تأسیس:";
   const foundedValue = about?.founded?.value ?? t?.founded?.value ?? "۱۳۵۰ خورشیدی";
   const moreInfo = t?.moreInfo ?? "اطلاعات بیشتر";
@@ -49,16 +48,11 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
 
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/about_bg.webp')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/about_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
           initial={{ scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
-
-        <div className="absolute top-5 left-5 text-red-950/20 text-8xl font-black select-none z-0"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>道</div>
-        <div className="absolute bottom-5 right-5 text-red-950/20 text-8xl font-black select-none z-0"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>場</div>
       </div>
 
       {/* Content Wrapper */}
@@ -108,12 +102,6 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
                 className="text-2xl md:text-3xl font-bold text-red-100/90 mb-6 text-center md:text-right flex items-center justify-center md:justify-start gap-3"
                 style={{ fontFamily: "'Vazirmatn', sans-serif" }}
               >
-                <span
-                  className="text-4xl text-red-800/40 select-none"
-                  style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-                >
-                  {headingKanji}
-                </span>
                 {headingTitle}
               </motion.h2>
 
@@ -144,12 +132,6 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
                       style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                     >
                       {tab.title}
-                    </span>
-                    <span
-                      className={`text-xl opacity-30 ml-4 hidden md:block ${activeTab === index ? "text-red-500" : "text-gray-600"}`}
-                      style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-                    >
-                      {tab.kanji}
                     </span>
                   </motion.button>
                 ))}
@@ -183,7 +165,7 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
               >
                 <div className="relative w-full h-48 md:h-64 rounded-lg overflow-hidden border border-red-900/30 shadow-lg mb-6 group">
                   <img
-                    src={TABS_DATA[activeTab].image}
+                    src={TABS_DATA[activeTab].image || (activeTab === 0 ? "/shihan-new.jpg" : "/about_bg-clean.webp")}
                     alt={TABS_DATA[activeTab].title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter sepia-[0.2] contrast-110"
                     onError={(e) => {
@@ -192,15 +174,12 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
 
-                  <div className="absolute bottom-4 right-4 z-10">
+                  <div className="absolute bottom-4 inset-x-4 z-10">
                     <h3
                       className="text-2xl font-bold text-white drop-shadow-md flex items-baseline gap-2"
                       style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                     >
                       {TABS_DATA[activeTab].title}
-                      <span className="text-sm text-red-400 font-light hidden sm:inline-block">
-                        / {TABS_DATA[activeTab].kanji}
-                      </span>
                     </h3>
                   </div>
                 </div>
@@ -315,7 +294,7 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt="Open Samurai Scroll"
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

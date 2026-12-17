@@ -147,9 +147,6 @@ export default function Section8({
 
   const headerP1 = t?.header?.titlePart1 ?? (inferredIsEn ? "Style" : "سبک");
   const headerP2 = t?.header?.titlePart2 ?? (inferredIsEn ? "Katori" : "کاتوری");
-  const floatTop = t?.header?.floatingKanjiTop ?? "香";
-  const floatBottom = t?.header?.floatingKanjiBottom ?? "取";
-  const headerKanji = t?.header?.headerKanji ?? "剣術";
 
   return (
     <div className="w-full min-h-full flex flex-col items-center justify-center relative py-16 md:py-0 overflow-hidden" id="katori">
@@ -163,24 +160,6 @@ export default function Section8({
           animate={{ scale: exiting ? 1.1 : 1, opacity: exiting ? 0.5 : 1 }}
           transition={{ duration: 0.8 }}
         />
-
-        <motion.div
-          className="hidden md:block absolute top-10 left-10 text-red-950/30 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, 15, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatTop}
-        </motion.div>
-
-        <motion.div
-          className="hidden md:block absolute bottom-5 right-5 text-red-950/30 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, -15, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatBottom}
-        </motion.div>
       </div>
 
       {/* --- CONTENT WRAPPER --- */}
@@ -295,12 +274,6 @@ export default function Section8({
               >
                 <span className="text-red-700">{headerP1}</span> {headerP2}
               </h2>
-              <span
-                className="text-6xl text-red-950/50 font-black select-none absolute left-0 -bottom-3 -z-10"
-                style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-              >
-                {headerKanji}
-              </span>
             </div>
 
             <div className="w-full max-w-[280px] sm:max-w-[320px] h-[420px] z-10">
@@ -326,16 +299,6 @@ export default function Section8({
                       <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/leather.png')] mix-blend-overlay z-20"></div>
 
                       <div className="h-[52%] relative group overflow-hidden border-b-2 border-red-900/50">
-                        <div
-                          className="absolute top-1 right-2 z-10 text-7xl text-red-950/80 font-black drop-shadow-lg select-none opacity-70"
-                          style={{
-                            fontFamily: "'Noto Sans JP', sans-serif",
-                            transform: "rotate(-10deg)",
-                          }}
-                        >
-                          {slide.kanji}
-                        </div>
-
                         <SafeImg
                           src={slide.image}
                           alt={slide.title}
@@ -468,7 +431,7 @@ export default function Section8({
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt={isSectionOpen ? "بستن بخش" : "باز کردن بخش"}
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

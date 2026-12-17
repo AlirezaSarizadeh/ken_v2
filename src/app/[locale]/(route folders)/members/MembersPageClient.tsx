@@ -80,12 +80,10 @@ export default function MembersPageClient({ members, categories, locale }: Props
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
-          style={{ backgroundImage: "url('/sec1_bg.webp')" }}
+          style={{ backgroundImage: "url('/sec1_bg-clean.webp')" }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />
-        <div className="absolute top-10 start-10 text-red-950/20 text-9xl font-black select-none blur-[2px]">名</div>
-        <div className="absolute bottom-10 end-10 text-red-950/20 text-9xl font-black select-none blur-[2px]">簿</div>
       </div>
 
       <main className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-6">

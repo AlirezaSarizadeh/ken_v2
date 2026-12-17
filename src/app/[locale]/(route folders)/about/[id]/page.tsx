@@ -1,3 +1,4 @@
+import { articlePresentation } from "@/content/articlePresentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,10 +34,8 @@ async function getSections(locale: Locale): Promise<AboutSection[]> {
   if (apiSections.length) {
     return apiSections.map((section: any) => ({
       id: section.id,
-      title: section.title ?? "",
-      kanji: section.japanese_title ?? null,
+      ...articlePresentation(section, locale),
       content: section.content ?? section.description ?? section.short_description ?? "",
-      image: section.image ?? null,
     })).map((section: AboutSection) => String(section.id) === "1" ? { ...section, content: SHIHAN_PROFILE[locale] } : section);
   }
   return ((messages.Section2?.tabs ?? []) as any[]).map((section, index) => ({
@@ -65,7 +64,7 @@ export default async function AboutSectionPage({ params }: { params: Promise<{ l
 
   return (
     <div className="relative min-h-screen bg-[#050505] py-20 md:py-28" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="fixed inset-0 pointer-events-none bg-cover bg-center opacity-30" style={{ backgroundImage: "url('/about_bg.webp')" }} />
+      <div className="fixed inset-0 pointer-events-none bg-cover bg-center opacity-30" style={{ backgroundImage: "url('/about_bg-clean.webp')" }} />
       <main className="relative z-10 mx-auto w-full max-w-4xl px-4">
         <Link href={`/${locale}`} className="mb-8 inline-flex items-center gap-2 rounded-lg border border-red-900/50 bg-black/60 px-4 py-2 text-sm text-red-300 hover:bg-red-950/50">
           {isRtl ? "بازگشت به صفحه اصلی" : "Back to home"}
@@ -74,7 +73,6 @@ export default async function AboutSectionPage({ params }: { params: Promise<{ l
           {section.image ? <img src={section.image} alt={section.title} className="h-64 w-full object-cover opacity-80" /> : null}
           <div className="p-7 md:p-12">
             <div className="mb-6 flex items-center gap-4">
-              {section.kanji ? <span className="text-5xl text-red-900/50">{section.kanji}</span> : null}
               <h1 className="text-3xl font-bold leading-relaxed text-red-100 md:text-5xl">{section.title}</h1>
             </div>
             <p className="whitespace-pre-line text-base leading-loose text-gray-300 md:text-lg">{section.content}</p>

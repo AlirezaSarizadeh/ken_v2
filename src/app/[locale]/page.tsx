@@ -1,3 +1,4 @@
+import { articleImage, articlePresentation } from "@/content/articlePresentation";
 import { notFound } from "next/navigation";
 import DojoPageClient from "../components/pages/DojoPageClient";
 import type { GlobalMessages } from "../../types/messages";
@@ -146,8 +147,9 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
       ? rawHome.samurai_path_articles.map((a: any, i: number) => ({
           id: a.id ?? i + 1,
           title: a.title ?? "",
+          slug: a.slug ?? null,
           desc: a.short_description ?? "",
-          image: a.image ?? null,
+          image: articleImage(a.image),
           kanji: null,
         }))
       : null,
@@ -161,10 +163,8 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
     tabs: Array.isArray(rawAbout.sections)
       ? rawAbout.sections.map((s: any) => ({
           id: s.id ?? 0,
-          title: s.title ?? "",
-          kanji: s.japanese_title ?? null,
+          ...articlePresentation(s, locale),
           content: s.short_description ?? null,
-          image: s.image ?? null,
         }))
       : null,
     heading: rawAbout.sections?.[0]

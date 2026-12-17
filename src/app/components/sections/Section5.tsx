@@ -63,13 +63,11 @@ export default function Section5({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/gallery_bg.webp')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/gallery_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
           initial={{ scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
-        <div className="absolute top-5 end-10 text-red-950/30 text-9xl font-black select-none z-0">美</div>
-        <div className="absolute bottom-10 start-10 text-red-950/30 text-9xl font-black select-none z-0">術</div>
       </div>
 
       {/* Content Wrapper */}
@@ -293,7 +291,7 @@ export default function Section5({
           >
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt="Open Samurai Scroll"
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

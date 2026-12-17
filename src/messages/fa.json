@@ -274,7 +274,7 @@
       "floatingKanjiTop": "名",
       "floatingKanjiBottom": "簿",
       "headerKanji": "師範",
-      "bgImage": "/members_bg.webp"
+      "bgImage": "/members_bg-clean.webp"
     },
     "members": [
       {
@@ -432,6 +432,7 @@
         "شرکت در آزمون‌های ارتقاء درجه (Kyu/Dan)",
         "محیطی مبتنی بر احترام و انضباط (Rei)",
         "یادگیری اصولی تامشیگیری",
+        "آموزش کومی تاچی و هاتاشیای",
         "آموزش مکتب کاتوری شینتو ریو (تنها با صلاح‌دید شیهان اشرفی)"
       ],
       "conductLabel": "آیین‌نامه",
@@ -492,7 +493,7 @@
     },
     "ui": {
       "headingTitle": "خردنامه خانه",
-      "headingSubtitle": "سفری در میان کلمات و حکمت‌های باستانی برای جنگجویان مدرن",
+      "headingSubtitle": "سفری در میان حکمت های باستانی برای جنگجویان مدرن",
       "kanjiLarge": "知識"
     }
   },
@@ -503,7 +504,7 @@
     },
     "categories": [
       { "key": "all", "label": "همه", "matches": ["همه", "All"] },
-      { "key": "history", "label": "تاریخ", "matches": ["تاریخ", "History"] },
+      { "key": "history", "label": "تاریخچه", "matches": ["تاریخچه", "تاریخ", "History"] },
       {
         "key": "philosophy",
         "label": "فلسفه",

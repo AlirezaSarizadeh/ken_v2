@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { FiBookOpen, FiHome } from "react-icons/fi";
 import type { GlobalMessages } from "../../../types/messages";
 
 const LOCALES = ["fa", "en"] as const;
@@ -201,7 +202,7 @@ export default function GlobalLayout({
             aria-label="Home"
           >
             <div className="w-10 h-10 rounded bg-red-900/80 border border-red-700/60 flex items-center justify-center text-white font-bold">
-              <span style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>侍</span>
+              <FiHome size={21} aria-hidden />
             </div>
 
             <div className="hidden sm:flex flex-col">
@@ -235,6 +236,7 @@ export default function GlobalLayout({
                   }`}
                   style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                 >
+                  {link.path === "/blog" && <FiBookOpen aria-hidden className="inline-block me-2" />}
                   {link.name}
                 </Link>
               );
@@ -324,7 +326,7 @@ export default function GlobalLayout({
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 rounded bg-red-900/80 border border-red-700/60 flex items-center justify-center text-white font-bold">
-                <span style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>侍</span>
+                <FiHome size={21} aria-hidden />
               </div>
               <div className="flex flex-col">
                 <span
@@ -380,6 +382,7 @@ export default function GlobalLayout({
                     ].join(" ")}
                     style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                   >
+                    {link.path === "/blog" && <FiBookOpen aria-hidden className="inline-block me-2" />}
                     {link.name}
                   </Link>
                 );
@@ -410,15 +413,6 @@ export default function GlobalLayout({
 
           {/* Thin blade line */}
           <div className="h-px w-full bg-gradient-to-r from-transparent via-red-600/40 to-transparent" />
-          <div className="p-4 text-[11px] text-gray-500 flex items-center justify-between">
-            <span className="font-mono">v1</span>
-            <span
-              style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-              className="text-red-200/40"
-            >
-              印
-            </span>
-          </div>
         </aside>
       </div>
 
@@ -441,13 +435,6 @@ export default function GlobalLayout({
             >
               {footerQuote}
             </p>
-          </div>
-
-          <div className="flex gap-4 text-2xl text-red-900/50 select-none font-serif">
-            <span>仁</span>
-            <span>義</span>
-            <span>礼</span>
-            <span>勇</span>
           </div>
 
           <div className="text-xs text-gray-600 flex flex-col items-center md:items-end gap-1">

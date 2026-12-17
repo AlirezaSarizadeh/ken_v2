@@ -352,7 +352,7 @@
       "floatingKanjiTop": "名",
       "floatingKanjiBottom": "簿",
       "headerKanji": "師範",
-      "bgImage": "/sec1_bg.webp"
+      "bgImage": "/sec1_bg-clean.webp"
     },
     "members": [
       {
@@ -397,6 +397,7 @@
         "Rank exams (Kyu/Dan)",
         "A culture of respect and discipline (Rei)",
         "Structured tameshigiri training",
+        "Kumi-tachi and Hatashiai training",
         "Katori Shinto-ryu training (only at Shihan Ashrafi’s discretion)"
       ],
       "conductLabel": "Code of Conduct",
@@ -456,7 +457,7 @@
       },
       "ui": {
         "headingTitle": "Dojo Chronicle",
-        "headingSubtitle": "A journey through words and ancient wisdom for modern warriors",
+        "headingSubtitle": "A journey through ancient wisdom for modern warriors",
         "kanjiLarge": "知識"
       }
     }
@@ -505,7 +506,7 @@
     },
     "categories": [
       { "key": "all", "label": "All", "matches": ["All", "همه"] },
-      { "key": "history", "label": "History", "matches": ["History", "تاریخ"] },
+      { "key": "history", "label": "History", "matches": ["History", "تاریخچه", "تاریخ"] },
       {
         "key": "philosophy",
         "label": "Philosophy",

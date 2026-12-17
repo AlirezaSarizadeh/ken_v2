@@ -49,9 +49,7 @@ export default function SectionMembers({
   const levelLabel = t?.ui?.levelLabel ?? (inferredIsEn ? "Level" : "سطح");
   const allLabel = t?.ui?.allLabel ?? (inferredIsEn ? "All" : "همه");
 
-  const floatTop = t?.decor?.floatingKanjiTop ?? "名";
-  const floatBottom = t?.decor?.floatingKanjiBottom ?? "簿";
-  const bgImage = t?.decor?.bgImage ?? "/sec1_bg.webp";
+  const bgImage = t?.decor?.bgImage ?? "/sec1_bg-clean.webp";
 
   const members = useMemo(() => apiData?.members ?? [], [apiData?.members]);
   const loadFailed = apiData?.members == null;
@@ -112,24 +110,6 @@ export default function SectionMembers({
         />
         
         <div className="absolute inset-0 bg-radial-gradient(circle at center, transparent 0%, #000000 90%) z-5 opacity-80" />
-
-        <motion.div
-          className="hidden md:block absolute top-10 left-10 text-red-950/25 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, 14, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatTop}
-        </motion.div>
-
-        <motion.div
-          className="hidden md:block absolute bottom-5 right-5 text-red-950/25 text-9xl font-black select-none z-0 filter blur-sm"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-          animate={{ y: [0, -14, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {floatBottom}
-        </motion.div>
       </div>
 
       {/* Content Wrapper */}
@@ -283,7 +263,6 @@ export default function SectionMembers({
 
                 {filtered.length === 0 && (
                   <div className="py-16 text-center text-red-100/55">
-                    <div className="text-5xl opacity-30">空</div>
                     <div className="mt-3 text-sm" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                       {loadFailed
                         ? (inferredIsEn ? "Could not load the member list." : "فهرست اعضا بارگیری نشد.")
@@ -393,7 +372,7 @@ export default function SectionMembers({
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt={isSectionOpen ? "بستن بخش" : "باز کردن بخش"}
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}
@@ -457,15 +436,6 @@ function MemberCard({ member, onSelect }: { member: Member; onSelect: (member: M
             {member.bio}
           </p>
         ) : null}
-      </div>
-
-      {/* Hanko stamp */}
-      <div className="absolute bottom-14 right-3 opacity-[0.12] group-hover:opacity-[0.18] transition-opacity duration-300 hidden sm:block">
-        <div className="relative w-10 h-10 bg-red-700 rounded-sm shadow-md flex items-center justify-center">
-          <span className="text-white text-[12px] font-bold tracking-widest" style={{ writingMode: "vertical-rl", fontFamily: "serif" }}>
-            剣道
-          </span>
-        </div>
       </div>
 
       {/* Bottom code bar */}

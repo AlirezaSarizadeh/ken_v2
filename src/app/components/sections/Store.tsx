@@ -1,5 +1,6 @@
 "use client";
 
+import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -177,7 +178,7 @@ export default function SectionShop({
   const [modalId, setModalId] = useState<number | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
   const [modalImages, setModalImages] = useState<Array<{ id: number; image: string; title: string | null; alt: string | null }> | null>(null);
-  const [zoomedImage, setZoomedImage] = useState<{ image: string; alt: string } | null>(null);
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setActiveCategory((prev) => (CATEGORIES.includes(prev) ? prev : allKey));
@@ -238,10 +239,21 @@ export default function SectionShop({
   const activeItem = modalId ? ITEMS.find((x) => x.id === modalId) : null;
   const dialogDir = locale === "fa" ? "rtl" : "ltr";
 
+  const gallery = modalImages ?? activeItem?.images ?? [];
+  const mainImage = activeItem?.image;
+  const imgs = mainImage && !gallery.some((img) => img.image === mainImage)
+    ? [{ id: 0, image: mainImage, alt: activeItem.name }, ...gallery]
+    : gallery;
+  const cur = imgs[galleryIdx] ?? imgs[0];
+
+  function movePhoto(step: number) {
+    setGalleryIdx((index) => (index + step + imgs.length) % imgs.length);
+  }
+
   function openProduct(id: number) {
     setGalleryIdx(0);
     setModalImages(null);
-    setZoomedImage(null);
+    setZoomed(false);
     setModalId(id);
   }
 
@@ -255,14 +267,12 @@ export default function SectionShop({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/store_bg.png')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/store_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
           initial={{ scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
         <div className="absolute inset-0 bg-radial-gradient(circle at center, transparent 0%, #000000 90%) z-5 opacity-80" />
-        <div className="absolute top-5 end-10 text-red-950/25 text-9xl font-black select-none z-0">商</div>
-        <div className="absolute bottom-10 start-10 text-red-950/25 text-9xl font-black select-none z-0">品</div>
       </div>
 
       {/* Content Wrapper */}
@@ -410,11 +420,6 @@ export default function SectionShop({
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent opacity-95 transition-opacity duration-300 group-hover:opacity-80" />
                     </div>
 
-                    {/* Kanji watermark */}
-                    <div className="absolute top-4 end-4 text-7xl text-white/5 font-black group-hover:text-red-600/10 transition-colors duration-500 select-none">
-                      {item.kanji}
-                    </div>
-
                     {/* Content */}
                     <div className="absolute inset-0 p-6 flex flex-col justify-end">
                       <motion.div
@@ -490,7 +495,6 @@ export default function SectionShop({
             {/* Empty state */}
             {searched.length === 0 && (
               <div className="py-16 text-center text-gray-400">
-                <div className="text-5xl opacity-30">空</div>
                 <div className="mt-3 text-sm" style={{ fontFamily: "'Vazirmatn', sans-serif" }}>
                   چیزی پیدا نشد.
                 </div>
@@ -511,83 +515,68 @@ export default function SectionShop({
                   <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Product image / gallery */}
                     <div className="relative h-64 md:h-full min-h-[16rem]">
-                      {(() => {
-                        const gallery = modalImages ?? activeItem.images ?? [];
-                        const mainImage = activeItem.image;
-                        const imgs = mainImage && !gallery.some((img) => img.image === mainImage)
-                          ? [{ id: 0, image: mainImage, alt: activeItem.name }, ...gallery]
-                          : gallery;
-                        const cur = imgs[galleryIdx] ?? imgs[0];
-                        return (
-                          <>
+                      <button
+                        type="button"
+                        disabled={!cur?.image}
+                        className="absolute inset-0 w-full h-full cursor-zoom-in"
+                        aria-label={locale === "en" ? "Enlarge product image" : "بزرگ‌نمایی تصویر محصول"}
+                        onClick={() => cur?.image && setZoomed(true)}
+                      >
+                        <SafeImg
+                          src={cur?.image ?? null}
+                          alt={cur?.alt ?? activeItem.name}
+                          className="absolute inset-0 w-full h-full object-contain"
+                        />
+                      </button>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                      <div className="pointer-events-none absolute top-4 start-4 px-3 py-1 rounded-full text-[11px] border border-red-700/35 bg-black/40 text-red-100/85">
+                        {activeItem.category}
+                      </div>
+                      {imgs.length > 1 && (
+                        <>
+                          <nav className="absolute bottom-12 inset-x-0 flex items-center gap-1.5 overflow-x-auto px-3 py-1" dir="ltr" aria-label={locale === "fa" ? "تصاویر محصول" : "Product images"}>
+                            {imgs.map((img, index) => (
+                              <button
+                                key={`${img.id}-${index}`}
+                                type="button"
+                                onClick={() => {
+                                  setGalleryIdx(index);
+                                  setZoomed(true);
+                                }}
+                                className={`h-10 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded border ${index === galleryIdx ? "border-red-400" : "border-white/30"}`}
+                                aria-label={`${locale === "en" ? "Open image" : "باز کردن تصویر"} ${index + 1}`}
+                              >
+                                <SafeImg src={img.image} alt={img.alt ?? activeItem.name} className="h-full w-full object-cover" />
+                              </button>
+                            ))}
+                          </nav>
+                          <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2" dir="ltr">
                             <button
-                              type="button"
-                              disabled={!cur?.image}
-                              className="absolute inset-0 w-full h-full cursor-zoom-in"
-                              aria-label={locale === "en" ? "Enlarge product image" : "بزرگ‌نمایی تصویر محصول"}
-                              onClick={() => cur?.image && setZoomedImage({ image: cur.image, alt: cur.alt ?? activeItem.name })}
+                              onClick={() => setGalleryIdx((i) => Math.max(0, i - 1))}
+                              disabled={galleryIdx === 0}
+                              className="w-7 h-7 flex items-center justify-center rounded-full bg-black/60 border border-white/20 text-white disabled:opacity-30 hover:bg-black/80 transition"
+                              aria-label="Previous image"
                             >
-                              <SafeImg
-                                src={cur?.image ?? null}
-                                alt={cur?.alt ?? activeItem.name}
-                                className="absolute inset-0 w-full h-full object-contain"
-                              />
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                              </svg>
                             </button>
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                            <div className="pointer-events-none absolute top-4 start-4 px-3 py-1 rounded-full text-[11px] border border-red-700/35 bg-black/40 text-red-100/85">
-                              {activeItem.category}
-                            </div>
-                            <div className="pointer-events-none absolute bottom-4 start-4 text-6xl text-white/10 font-black select-none">
-                              {activeItem.kanji}
-                            </div>
-                            {imgs.length > 1 && (
-                              <>
-                              <nav className="absolute bottom-12 inset-x-0 flex items-center gap-1.5 overflow-x-auto px-3 py-1" dir="ltr" aria-label={locale === "fa" ? "تصاویر محصول" : "Product images"}>
-                                {imgs.map((img, index) => (
-                                  <button
-                                    key={`${img.id}-${index}`}
-                                    type="button"
-                                    onClick={() => {
-                                      setGalleryIdx(index);
-                                      setZoomedImage({ image: img.image, alt: img.alt ?? activeItem.name });
-                                    }}
-                                    className={`h-10 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded border ${index === galleryIdx ? "border-red-400" : "border-white/30"}`}
-                                    aria-label={`${locale === "en" ? "Open image" : "باز کردن تصویر"} ${index + 1}`}
-                                  >
-                                    <SafeImg src={img.image} alt={img.alt ?? activeItem.name} className="h-full w-full object-cover" />
-                                  </button>
-                                ))}
-                              </nav>
-                              <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2" dir="ltr">
-                                <button
-                                  onClick={() => setGalleryIdx((i) => Math.max(0, i - 1))}
-                                  disabled={galleryIdx === 0}
-                                  className="w-7 h-7 flex items-center justify-center rounded-full bg-black/60 border border-white/20 text-white disabled:opacity-30 hover:bg-black/80 transition"
-                                  aria-label="Previous image"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                                  </svg>
-                                </button>
-                                <span className="text-[11px] text-white/60 tabular-nums">
-                                  {galleryIdx + 1}/{imgs.length}
-                                </span>
-                                <button
-                                  onClick={() => setGalleryIdx((i) => Math.min(imgs.length - 1, i + 1))}
-                                  disabled={galleryIdx === imgs.length - 1}
-                                  className="w-7 h-7 flex items-center justify-center rounded-full bg-black/60 border border-white/20 text-white disabled:opacity-30 hover:bg-black/80 transition"
-                                  aria-label="Next image"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                  </svg>
-                                </button>
-                              </div>
-                              </>
-                            )}
-                          </>
-                        );
-                      })()}
+                            <span className="text-[11px] text-white/60 tabular-nums">
+                              {galleryIdx + 1}/{imgs.length}
+                            </span>
+                            <button
+                              onClick={() => setGalleryIdx((i) => Math.min(imgs.length - 1, i + 1))}
+                              disabled={galleryIdx === imgs.length - 1}
+                              className="w-7 h-7 flex items-center justify-center rounded-full bg-black/60 border border-white/20 text-white disabled:opacity-30 hover:bg-black/80 transition"
+                              aria-label="Next image"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-3.5 h-3.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                              </svg>
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div className="p-6 md:p-7">
@@ -660,25 +649,55 @@ export default function SectionShop({
                   <div className="absolute top-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-700 to-transparent opacity-60" />
               </ViewportDialog>
             )}
-            {zoomedImage && (
+            {zoomed && activeItem && cur && (
               <ViewportDialog
-                label={zoomedImage.alt}
+                label={cur.alt || activeItem.name}
                 dir={dialogDir}
-                onClose={() => setZoomedImage(null)}
-                className="h-fit max-h-[calc(100dvh-2rem)] w-fit max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-black text-white shadow-2xl"
+                onClose={() => setZoomed(false)}
+                className="h-[94dvh] w-[96vw] max-w-none max-h-none overflow-hidden rounded-xl bg-black text-white shadow-2xl"
               >
-                <img
-                  src={zoomedImage.image}
-                  alt={zoomedImage.alt}
-                  className="block max-h-[90dvh] max-w-full object-contain"
-                />
-                <button
-                  type="button"
-                  autoFocus
-                  aria-label={ui.close}
-                  onClick={() => setZoomedImage(null)}
-                  className="absolute top-3 end-3 rounded-full bg-black/75 px-3 py-1.5 text-xl text-white hover:bg-black"
-                >×</button>
+                <div
+                  dir="ltr"
+                  className="flex h-full items-center justify-center"
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowLeft") movePhoto(-1);
+                    if (event.key === "ArrowRight") movePhoto(1);
+                  }}
+                >
+                  <img src={cur.image} alt={cur.alt || activeItem.name} className="h-full w-full object-contain" />
+                  <button
+                    type="button"
+                    autoFocus
+                    aria-label={ui.close}
+                    onClick={() => setZoomed(false)}
+                    className="absolute top-3 right-3 rounded-full bg-black/80 p-3 hover:bg-red-900"
+                  >
+                    <FiX size={22} />
+                  </button>
+                  {imgs.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={locale === "fa" ? "تصویر قبلی" : "Previous image"}
+                        onClick={() => movePhoto(-1)}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/75 p-3 ring-1 ring-white/40 hover:bg-red-900"
+                      >
+                        <FiChevronLeft size={24} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={locale === "fa" ? "تصویر بعدی" : "Next image"}
+                        onClick={() => movePhoto(1)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/75 p-3 ring-1 ring-white/40 hover:bg-red-900"
+                      >
+                        <FiChevronRight size={24} />
+                      </button>
+                      <span aria-live="polite" className="absolute bottom-3 rounded-full bg-black/75 px-4 py-1 text-sm tabular-nums">
+                        {galleryIdx + 1} / {imgs.length}
+                      </span>
+                    </>
+                  )}
+                </div>
               </ViewportDialog>
             )}
         </motion.div>
@@ -755,7 +774,7 @@ export default function SectionShop({
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt={isSectionOpen ? "بستن فروشگاه" : "باز کردن فروشگاه"}
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

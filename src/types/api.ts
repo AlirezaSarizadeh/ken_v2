@@ -20,6 +20,7 @@ export interface AuthResponse {
 // ── Home ────────────────────────────────────────────────────────────────────
 
 export interface HomeSlide {
+  slug?: string | null;
   id?: number;
   title?: string;
   desc?: string | null;
@@ -29,6 +30,7 @@ export interface HomeSlide {
 }
 
 export interface HomeMaster {
+  button_text?: string | null;
   titlePrefix?: string | null;
   name?: string | null;
   quote?: string | null;

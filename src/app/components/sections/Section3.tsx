@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GlobalMessages } from "@/types/messages";
 import type { DojoApiData } from "@/types/api";
+import { FiSend } from "react-icons/fi";
 import { apiPost } from "@/lib/api";
 
 type ContactKind = "address" | "phone" | "email";
@@ -99,7 +100,6 @@ export default function Section3({
   ];
 
   const headingTitle = t?.heading?.title ?? "ارتباط با دوجو";
-  const headingKanji = t?.heading?.kanji ?? "連絡";
   const formTitle = t?.form?.title ?? "ارسال پیام";
   const nameLabel = t?.form?.nameLabel ?? "نام شما";
   const namePlaceholder = t?.form?.namePlaceholder ?? "نام خود را وارد کنید...";
@@ -147,13 +147,11 @@ export default function Section3({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/ctu_bg.webp')", zIndex: 0 }}
+          style={{ backgroundImage: "url('/ctu_bg-clean.webp')", zIndex: 0 }}
           animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
           initial={{ scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
-        <div className="absolute top-10 start-10 text-red-950/20 text-9xl font-black select-none z-0">連</div>
-        <div className="absolute bottom-10 end-10 text-red-950/20 text-9xl font-black select-none z-0">絡</div>
       </div>
 
       {/* Content Wrapper */}
@@ -200,12 +198,6 @@ export default function Section3({
               style={{ fontFamily: "'Vazirmatn', sans-serif" }}
             >
               {headingTitle}
-              <span
-                className="block text-5xl text-red-900/30 mt-2 font-black select-none"
-                style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-              >
-                {headingKanji}
-              </span>
             </h2>
 
             <motion.div
@@ -215,9 +207,9 @@ export default function Section3({
             >
               <div className="absolute inset-4 rounded-full bg-red-900/20 blur-2xl" />
               <img
-                src="/pic_1.jpg"
+                src="/ctu_bg-clean.webp"
                 alt={messengerAlt}
-                className="w-full h-full object-contain relative z-10"
+                className="w-full h-full object-cover rounded-full relative z-10"
                 onError={(e) => {
                   e.currentTarget.src = "https://picsum.photos/seed/messenger/400/400.jpg";
                 }}
@@ -399,9 +391,7 @@ export default function Section3({
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                         </svg>
                       ) : (
-                        <span className="text-3xl font-black select-none" style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>
-                          印
-                        </span>
+                        <FiSend size={30} aria-label={submitText} />
                       )}
                     </motion.button>
 
@@ -507,7 +497,7 @@ export default function Section3({
           >
             <div className="absolute inset-0 bg-red-600/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <img
-              src="/closed_scroll.png"
+              src="/closed_scroll-clean.webp"
               alt="Open Samurai Scroll"
               className="w-[420px] md:w-[480px] h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition-all duration-300 group-hover:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
               style={{ opacity: isSectionOpen ? 0.4 : 1 }}

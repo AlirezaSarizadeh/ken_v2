@@ -1,3 +1,4 @@
+import { FiImage } from "react-icons/fi";
 import React from "react";
 
 type SafeImgProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
@@ -15,12 +16,7 @@ export default function SafeImg({ src, alt = "", className, style, ...props }: S
         role="img"
         aria-label={alt || undefined}
       >
-        <span
-          className="text-red-900/30 text-5xl select-none"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-        >
-          侍
-        </span>
+        <FiImage className="text-red-300/40" size={36} aria-hidden />
       </div>
     );
   }

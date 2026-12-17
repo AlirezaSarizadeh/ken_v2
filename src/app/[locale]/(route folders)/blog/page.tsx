@@ -4,6 +4,9 @@ import type { GlobalMessages } from "../../../../types/messages";
 import { BlogPostList } from "../../../components/blog/BlogPostList";
 import { getBlogPosts, getArticleCategories } from "../../../lib/blogApi";
 
+// The blog uses the CMS directly, outside the Next.js fetch cache.
+export const revalidate = 60;
+
 type Locale = "fa" | "en";
 
 function isLocale(x: string): x is Locale {
@@ -37,8 +40,8 @@ export async function generateMetadata({
     description:
       t.meta?.description ||
       (isRtl
-        ? "سفری در میان کلمات و حکمت‌های باستانی برای جنگجویان مدرن"
-        : "A journey through words and ancient wisdom for modern warriors"),
+        ? "سفری در میان حکمت های باستانی برای جنگجویان مدرن"
+        : "A journey through ancient wisdom for modern warriors"),
   };
 }
 
@@ -62,10 +65,8 @@ export default async function BlogPage({
   const headingSubtitle =
     t?.ui?.headingSubtitle ??
     (isRtl
-      ? "سفری در میان کلمات و حکمت‌های باستانی برای جنگجویان مدرن"
-      : "A journey through words and ancient wisdom for modern warriors");
-
-  const kanjiLarge = t?.ui?.kanjiLarge ?? "知識";
+      ? "سفری در میان حکمت های باستانی برای جنگجویان مدرن"
+      : "A journey through ancient wisdom for modern warriors");
 
   return (
     <div
@@ -76,14 +77,12 @@ export default async function BlogPage({
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20"
-          style={{ backgroundImage: "url('/sec1_bg.webp')" }}
+          style={{ backgroundImage: "url('/sec1_bg-clean.webp')" }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#050505]/80 via-transparent to-[#050505]/80" />
 
-        <div className="absolute top-10 end-5 text-red-950/15 text-9xl font-black select-none blur-[2px]">文</div>
-        <div className="absolute bottom-20 start-5 text-red-950/15 text-9xl font-black select-none blur-[2px]">章</div>
       </div>
 
       {/* Content */}
@@ -97,14 +96,6 @@ export default async function BlogPage({
               {headingTitle}
             </h1>
 
-            <span
-              className={`absolute -top-8 ${
-                isRtl ? "-left-8 md:-left-12" : "-right-8 md:-right-12"
-              } text-6xl md:text-8xl text-red-900/10 font-black select-none -z-10`}
-              style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
-            >
-              {kanjiLarge}
-            </span>
           </div>
 
           <div className="flex items-center justify-center gap-4 mt-2">

@@ -268,7 +268,7 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
         {/* Scroll Image Button */}
         <motion.button
           onClick={() => setIsSectionOpen(!isSectionOpen)}
-          className="pointer-events-auto relative group flex items-center justify-center outline-none cursor-pointer"
+          className={`pointer-events-auto relative group flex items-center justify-center outline-none cursor-pointer ${isSectionOpen ? "max-md:w-28 max-md:min-h-11 max-md:self-end max-md:me-2" : ""}`}
           initial={{ y: 100 }}
           animate={{ y: exiting ? 100 : 0 }}
           transition={{

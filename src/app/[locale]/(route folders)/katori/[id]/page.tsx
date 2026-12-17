@@ -126,7 +126,11 @@ export default async function KatoriArticlePage({ params }: { params: Promise<{ 
                     <section key={headingId} aria-labelledby={headingId}>
                       <h2 id={headingId} className="mb-4 text-xl font-bold leading-relaxed text-red-100 md:text-2xl">{heading}</h2>
                       {body && <p className={proseClass}>{body}</p>}
-                      <KatoriPhotoStrip rtl={isRtl} photos={photos.map((photo) => ({ image: photo.image, alt: photo[locale] }))} />
+                      <KatoriPhotoStrip
+                        rtl={isRtl}
+                        dir={index === 2 ? "ltr" : undefined}
+                        photos={photos.map((photo) => ({ image: photo.image, alt: photo[locale] }))}
+                      />
                     </section>
                   );
                 })}

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
+import { homeBackground } from "@/content/homeBackground";
 import type { DojoApiData } from "@/types/api";
 import type { GlobalMessages } from "../../../types/messages";
 import Section8 from "../sections/Katuri";
@@ -36,7 +37,7 @@ export default function DojoPageClient({
       {
         id: 1,
         component: Section1,
-        background: "/menu-scenes/home.webp",
+        background: homeBackground,
         title: s?.academy?.title ?? "آکادمی کن‌جوتسو",
       },
       {

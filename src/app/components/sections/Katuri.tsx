@@ -218,12 +218,9 @@ export default function Section8({
 
               <div className="w-full h-full rounded-full overflow-hidden border-2 border-[#1a1a1a] relative z-10 bg-black shadow-[0_0_30px:black_inset]">
                 <img
-                  src="https://bazeh.com/blog/wp-content/uploads/2025/11/Nobutoshi-sensei-doing-iaijutsu-e1433761410130.jpg"
+                  src="/katori-master.jpg"
                   alt={masterAlt}
-                  className="w-full h-full object-cover grayscale-[30%] contrast-125 group-hover:grayscale-0 transition-all duration-500"
-                  onError={(e) => {
-                    e.currentTarget.src = "https://picsum.photos/seed/koryu/500/500.jpg";
-                  }}
+                  className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-red-950/50 to-transparent mix-blend-overlay"></div>
               </div>

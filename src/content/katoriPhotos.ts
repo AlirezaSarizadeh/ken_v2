@@ -23,9 +23,9 @@ export const katoriSectionPhotos = [
     { image: photo06, fa: "تمیز کردن کف چوبی دوجو با دستمال", en: "Cleaning the wooden dojo floor with cloths" },
   ],
   [
+    { image: photo09, fa: "نوشتن روی برگهٔ خوشنویسی", en: "Writing on a calligraphed document" },
     { image: photo07, fa: "دریافت یک برگهٔ خوشنویسی‌شده", en: "Receiving a calligraphed document" },
     { image: photo08, fa: "عکس دو نفره با برگهٔ خوشنویسی", en: "Two people posing with a calligraphed document" },
-    { image: photo09, fa: "نوشتن روی برگهٔ خوشنویسی", en: "Writing on a calligraphed document" },
   ],
   [
     { image: photo10, fa: "عکس گروهی نشسته در کنار یک پرتره در دوجو", en: "Seated group beside a portrait at the dojo" },

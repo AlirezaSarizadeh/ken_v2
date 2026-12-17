@@ -2,6 +2,13 @@
 // The API serves different slugs in each language.
 const pathSlugs = new Set(["kaizen-philosophy", "shamshir-va-sonnat", "sword-and-tradition"]);
 
+const covers = new Map([
+  ["nazm-sotone-asli-tamrin", "/blog/kenjutsu-history.webp"],
+  ["discipline-the-core-of-practice", "/blog/kenjutsu-history.webp"],
+  ["ehteram-dar-dojo", "/blog/kenjutsu-training.webp"],
+  ["respect-in-the-dojo", "/blog/kenjutsu-training.webp"],
+]);
+
 // Only substitute the two known CMS copies. Future uploads should take precedence.
 export function articleImage(src?: string | null) {
   if (src?.endsWith("/bhuMZAFDuuJL78GfkGYUKenNaDJwmBxaxqbB6WB4.webp")
@@ -16,7 +23,7 @@ export function articlePresentation(
   locale: string,
 ) {
   const title = item.title ?? "";
-  const image = articleImage(item.image || item.thumbnail);
+  const image = articleImage(item.image || item.thumbnail) || covers.get(item.slug ?? "") || "";
   if (!pathSlugs.has(item.key ?? "") && !pathSlugs.has(item.slug ?? "")) return { title, image };
 
   return {

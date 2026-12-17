@@ -78,12 +78,12 @@ function PhotoZoom({ photo, rtl, onClose }: { photo: Photo; rtl: boolean; onClos
   );
 }
 
-export default function KatoriPhotoStrip({ photos, rtl }: { photos: readonly Photo[]; rtl: boolean }) {
+export default function KatoriPhotoStrip({ photos, rtl, dir }: { photos: readonly Photo[]; rtl: boolean; dir?: "ltr" | "rtl" }) {
   const [active, setActive] = useState<Photo | null>(null);
 
   return (
     <>
-      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <ul dir={dir} className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <li key={photo.image.src}>
             <button

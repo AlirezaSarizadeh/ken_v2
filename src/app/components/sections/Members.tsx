@@ -49,8 +49,6 @@ export default function SectionMembers({
   const levelLabel = t?.ui?.levelLabel ?? (inferredIsEn ? "Level" : "سطح");
   const allLabel = t?.ui?.allLabel ?? (inferredIsEn ? "All" : "همه");
 
-  const bgImage = t?.decor?.bgImage ?? "/sec1_bg-clean.webp";
-
   const members = useMemo(() => apiData?.members ?? [], [apiData?.members]);
   const loadFailed = apiData?.members == null;
 
@@ -97,21 +95,6 @@ export default function SectionMembers({
       className="w-full min-h-full flex flex-col items-center justify-center relative py-16 md:py-0 overflow-hidden"
       id="members"
     >
-      {/* Background */}
-      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
-        
-        <motion.div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${bgImage}')`, zIndex: 0 }}
-          animate={{ scale: exiting ? 1.2 : 1, opacity: exiting ? 0.8 : 1 }}
-          initial={{ scale: 1 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-        />
-        
-        <div className="absolute inset-0 bg-radial-gradient(circle at center, transparent 0%, #000000 90%) z-5 opacity-80" />
-      </div>
-
       {/* Content Wrapper */}
       <motion.div
         id="main-content-sectionmembers"

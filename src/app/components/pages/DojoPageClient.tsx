@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import type { DojoApiData } from "@/types/api";
 import type { GlobalMessages } from "../../../types/messages";
@@ -21,84 +21,6 @@ import MobileBottomNav from "../ui/navigation/MobileBottomNav";
 import SideNavigation from "../ui/navigation/SideNavigation";
 import CutVideo from "../ui/sections/CutVideo";
 
-const TRANSITION_VIDEOS: Record<string, string> = {
-  // Section 1 - Academy
-  "1-2": "/transitions_mp4/1_to_2.mp4",
-  "1-3": "/transitions_mp4/1_to_3.mp4",
-  "1-4": "/transitions_mp4/1_to_4.mp4",
-  "1-5": "/transitions_mp4/1_to_5.mp4",
-  "1-6": "/transitions_mp4/1_to_6.mp4",
-  "1-7": "/transitions_mp4/1_to_7.mp4",
-  "1-8": "/transitions_mp4/1_to_8.mp4",
-
-  // Section 2 - About
-  "2-1": "/transitions_mp4/2_to_1.mp4",
-  "2-3": "/transitions_mp4/2_to_3.mp4",
-  "2-4": "/transitions_mp4/2_to_4.mp4",
-  "2-5": "/transitions_mp4/2_to_5.mp4",
-  "2-6": "/transitions_mp4/2_to_6.mp4",
-  "2-7": "/transitions_mp4/2_to_7.mp4",
-  "2-8": "/transitions_mp4/2_to_8.mp4",
-
-  // Section 3 - Contact
-  "3-1": "/transitions_mp4/3_to_1.mp4",
-  "3-2": "/transitions_mp4/3_to_2.mp4",
-  "3-4": "/transitions_mp4/3_to_4.mp4",
-  "3-5": "/transitions_mp4/3_to_5.mp4",
-  "3-6": "/transitions_mp4/3_to_6.mp4",
-  "3-7": "/transitions_mp4/3_to_7.mp4",
-  "3-8": "/transitions_mp4/3_to_8.mp4",
-
-  // Section 4 - Courses
-  "4-1": "/transitions_mp4/4_to_1.mp4",
-  "4-2": "/transitions_mp4/4_to_2.mp4",
-  "4-3": "/transitions_mp4/4_to_3.mp4",
-  "4-5": "/transitions_mp4/4_to_5.mp4",
-  "4-6": "/transitions_mp4/4_to_6.mp4",
-  "4-7": "/transitions_mp4/4_to_7.mp4",
-  "4-8": "/transitions_mp4/4_to_8.mp4",
-
-  // Section 5 - gallery
-  "5-1": "/transitions_mp4/5_to_1.mp4",
-  "5-2": "/transitions_mp4/5_to_2.mp4",
-  "5-3": "/transitions_mp4/5_to_3.mp4",
-  "5-4": "/transitions_mp4/5_to_4.mp4",
-  "5-5": "/transitions_mp4/5_to_5.mp4",
-  "5-6": "/transitions_mp4/5_to_6.mp4",
-  "5-7": "/transitions_mp4/5_to_7.mp4",
-  "5-8": "/transitions_mp4/5_to_8.mp4",
-
-  // Section 6 - store
-  "6-1": "/transitions_mp4/6_to_1.mp4",
-  "6-2": "/transitions_mp4/6_to_2.mp4",
-  "6-3": "/transitions_mp4/6_to_3.mp4",
-  "6-4": "/transitions_mp4/6_to_4.mp4",
-  "6-5": "/transitions_mp4/6_to_5.mp4",
-  "6-6": "/transitions_mp4/6_to_6.mp4",
-  "6-7": "/transitions_mp4/6_to_7.mp4",
-  "6-8": "/transitions_mp4/6_to_8.mp4",
-
-  // Section 7 - members
-  "7-1": "/transitions_mp4/7_to_1.mp4",
-  "7-2": "/transitions_mp4/7_to_2.mp4",
-  "7-3": "/transitions_mp4/7_to_3.mp4",
-  "7-4": "/transitions_mp4/7_to_4.mp4",
-  "7-5": "/transitions_mp4/7_to_5.mp4",
-  "7-6": "/transitions_mp4/7_to_6.mp4",
-  "7-7": "/transitions_mp4/7_to_7.mp4",
-  "7-8": "/transitions_mp4/7_to_8.mp4",
-
-  // Section 8 - katuri
-  "8-1": "/transitions_mp4/8_to_1.mp4",
-  "8-2": "/transitions_mp4/8_to_2.mp4",
-  "8-3": "/transitions_mp4/8_to_3.mp4",
-  "8-4": "/transitions_mp4/8_to_4.mp4",
-  "8-5": "/transitions_mp4/8_to_5.mp4",
-  "8-6": "/transitions_mp4/8_to_6.mp4",
-  "8-7": "/transitions_mp4/8_to_7.mp4",
-  "8-8": "/transitions_mp4/8_to_8.mp4",
-};
-
 export default function DojoPageClient({
   messages,
   apiData,
@@ -114,60 +36,59 @@ export default function DojoPageClient({
       {
         id: 1,
         component: Section1,
-        video: "/transitions_mp4/video3.mp4",
+        background: "/menu-scenes/home.webp",
         title: s?.academy?.title ?? "آکادمی کن‌جوتسو",
       },
       {
         id: 8,
         component: Section8,
-        video: "/transitions_mp4/video2.mp4",
+        background: "/menu-scenes/katori.webp",
         title: s?.katuri?.title ?? "کاتوری",
       },
       {
         id: 2,
         component: Section2,
-        video: "/transitions_mp4/video2.mp4",
+        background: "/menu-scenes/aboutus.webp",
         title: s?.about?.title ?? "درباره ما",
       },
       {
         id: 4,
         component: Section4,
-        video: "/transitions_mp4/video3.mp4",
+        background: "/menu-scenes/course.webp",
         title: s?.courses?.title ?? "دوره‌ها",
       },
       {
         id: 5,
         component: Section5,
-        video: "/transitions_mp4/video2.mp4",
+        background: "/menu-scenes/gallery.webp",
         title: s?.gallery?.title ?? "گالری",
       },
       {
         id: 6,
         component: Section6,
-        video: "/transitions_mp4/video2.mp4",
+        background: "/menu-scenes/shop.webp",
         title: s?.store?.title ?? "فروشگاه",
       },
       {
         id: 7,
         component: Section7,
-        video: "/transitions_mp4/video2.mp4",
+        background: "/menu-scenes/list.webp",
         title: s?.members?.title ?? "اعضا",
       },
       {
         id: 3,
         component: Section3,
-        video: "/transitions_mp4/video3.mp4",
+        background: "/menu-scenes/contactus.webp",
         title: s?.contact?.title ?? "تماس با ما",
       },
     ];
   }, [messages]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [cutting, setCutting] = useState(false);
-  const [exiting, setExiting] = useState(false);
-  const [videoSrc, setVideoSrc] = useState("");
+  const [transition, setTransition] = useState<{ target: number; src: string } | null>(null);
+  const cutting = transition !== null;
+  const exiting = transition !== null && transition.target !== currentIndex;
   const [isMobile, setIsMobile] = useState(false);
-  const [transitionId, setTransitionId] = useState(0);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const { isLoggedIn, user } = useAuth();
@@ -181,82 +102,29 @@ export default function DojoPageClient({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // iOS Safari fallback: prime video playback on the first user gesture.
-  // Programmatic play() calls that happen later (triggered via setTimeout
-  // chains in startTransition, not directly inside a click handler) are
-  // blocked by iOS's autoplay gesture policy unless the page has already
-  // successfully played a muted video during a real user interaction.
-  const videoUnlockedRef = useRef(false);
-
-  useEffect(() => {
-    if (videoUnlockedRef.current) return;
-
-    const unlock = () => {
-      if (videoUnlockedRef.current) return;
-      videoUnlockedRef.current = true;
-
-      const v = document.createElement("video");
-      v.muted = true;
-      v.playsInline = true;
-      // Must point at a real transition asset — a 404 resource rejects
-      // play() immediately and never actually warms the media engine.
-      v.src = "/transitions_mp4/ctu_to_gallery.mp4";
-      const p = v.play();
-      if (p !== undefined) {
-        p.then(() => {
-          v.pause();
-          if (process.env.NODE_ENV === "development") {
-            console.log("[iOS unlock] priming play() succeeded");
-          }
-        }).catch((err: unknown) => {
-          if (process.env.NODE_ENV === "development") {
-            console.log("[iOS unlock] priming play() rejected —", err);
-          }
-        });
-      }
-
-      window.removeEventListener("touchstart", unlock);
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("click", unlock);
-    };
-
-    window.addEventListener("touchstart", unlock, { passive: true });
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("click", unlock);
-
-    return () => {
-      window.removeEventListener("touchstart", unlock);
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("click", unlock);
-    };
-  }, []);
-
   const startTransition = useCallback(
     (nextIndex: number) => {
-      if (nextIndex === currentIndex || cutting || exiting) return;
+      if (nextIndex === currentIndex || transition || !SECTIONS[nextIndex]) return;
 
-      const fromSection = SECTIONS[currentIndex];
-      const toSection = SECTIONS[nextIndex];
-
-      const key = `${fromSection.id}-${toSection.id}`;
-      const customTransitionVideo = TRANSITION_VIDEOS[key];
-
-      const selectedVideoSrc = customTransitionVideo ?? toSection.video;
-
-      setExiting(true);
-      setVideoSrc(selectedVideoSrc);
-      setTransitionId((prev) => prev + 1);
-
-      setTimeout(() => {
-        setCutting(true);
-        setTimeout(() => {
-          setCurrentIndex(nextIndex);
-          setExiting(false);
-        }, 300);
-      }, 500);
+      // Clip IDs stay stable when the menu order or locale changes.
+      const from = SECTIONS[currentIndex].id;
+      const to = SECTIONS[nextIndex].id;
+      setTransition({
+        target: nextIndex,
+        src: "/transitions_mp4/" + from + "_to_" + to + ".mp4?v=2",
+      });
     },
-    [currentIndex, cutting, exiting, SECTIONS],
+    [currentIndex, transition, SECTIONS],
   );
+
+  const showDestination = useCallback(() => {
+    if (transition) setCurrentIndex(transition.target);
+  }, [transition]);
+
+  const finishTransition = useCallback(() => {
+    showDestination();
+    setTransition(null);
+  }, [showDestination]);
 
   const handleNext = useCallback(() => {
     if (currentIndex < SECTIONS.length - 1) startTransition(currentIndex + 1);
@@ -268,7 +136,7 @@ export default function DojoPageClient({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (cutting || exiting) return;
+      if (cutting) return;
       const tag = (
         document.activeElement as HTMLElement | null
       )?.tagName?.toLowerCase();
@@ -297,27 +165,33 @@ export default function DojoPageClient({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev, cutting, exiting, startTransition]);
+  }, [handleNext, handlePrev, cutting, startTransition]);
 
   const activeSection = SECTIONS[currentIndex];
   const ActiveComponent = activeSection.component;
 
   return (
     <main className="w-screen h-[100dvh] relative overflow-hidden bg-black text-white flex flex-col font-sans">
-      {/* Video Overlay (Cinematic Cut) */}
-      <AnimatePresence mode="wait">
-        {cutting && (
-          <div className="absolute inset-0 z-50 pointer-events-none bg-black">
-            <CutVideo
-              key={transitionId}
-              src={videoSrc}
-              onFinish={() => setCutting(false)}
-            />
-          </div>
+      <img
+        src={activeSection.background}
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover pointer-events-none"
+      />
+      {transition && (
+        <link rel="preload" as="image" href={SECTIONS[transition.target].background} />
+      )}
+      <AnimatePresence>
+        {transition && (
+          <CutVideo
+            key={transition.src}
+            src={transition.src}
+            onCovered={showDestination}
+            onFinish={finishTransition}
+          />
         )}
       </AnimatePresence>
 
-      {/* Content Layer — z-10 keeps it above position:fixed section backgrounds on iOS Safari */}
       <div className="relative z-10 flex-1 w-full h-full overflow-y-auto overflow-x-hidden no-scrollbar">
         <div className="min-h-full w-full flex flex-col items-center justify-center pb-40 md:pb-0 md:py-0 px-4 md:px-0">
           <ActiveComponent

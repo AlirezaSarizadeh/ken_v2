@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Member } from "@/types/api";
+import { membersBackground } from "@/content/membersBackground";
 import SafeImg from "@/app/components/ui/SafeImg";
 import AcademyPlaque, { isAcademyMember } from "@/app/components/ui/AcademyPlaque";
 
@@ -80,7 +81,7 @@ export default function MembersPageClient({ members, categories, locale }: Props
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
-          style={{ backgroundImage: "url('/sec1_bg-clean.webp')" }}
+          style={{ backgroundImage: `url('${membersBackground}')` }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />

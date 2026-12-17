@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { homeBackground } from "@/content/homeBackground";
+import { membersBackground } from "@/content/membersBackground";
 import type { DojoApiData } from "@/types/api";
 import type { GlobalMessages } from "../../../types/messages";
 import Section8 from "../sections/Katuri";
@@ -73,7 +74,7 @@ export default function DojoPageClient({
       {
         id: 7,
         component: Section7,
-        background: "/menu-scenes/list.webp",
+        background: membersBackground,
         title: s?.members?.title ?? "اعضا",
       },
       {

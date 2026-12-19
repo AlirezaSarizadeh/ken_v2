@@ -111,7 +111,8 @@ export default function DojoPageClient({
       // Clip IDs stay stable when the menu order or locale changes.
       const from = SECTIONS[currentIndex].id;
       const to = SECTIONS[nextIndex].id;
-      const version = from === 7 || to === 7 ? 3 : 2;
+      const homeAndMembers = (from === 1 && to === 7) || (from === 7 && to === 1);
+      const version = homeAndMembers ? 4 : from === 7 || to === 7 ? 3 : 2;
       setTransition({
         target: nextIndex,
         src: `/transitions_mp4/${from}_to_${to}.mp4?v=${version}`,

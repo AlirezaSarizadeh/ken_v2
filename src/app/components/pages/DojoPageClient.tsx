@@ -9,7 +9,7 @@ import { membersBackground } from "@/content/membersBackground";
 import type { DojoApiData } from "@/types/api";
 import type { GlobalMessages } from "../../../types/messages";
 import Section8 from "../sections/Katuri";
-import Section7 from "../sections/Members";
+import Section7, { type MemberGroup } from "../sections/Members";
 // Components
 import Section1 from "../sections/Section1";
 import Section2 from "../sections/Section2";
@@ -26,9 +26,11 @@ import CutVideo from "../ui/sections/CutVideo";
 export default function DojoPageClient({
   messages,
   apiData,
+  initialMemberGroup,
 }: {
   messages: GlobalMessages;
   apiData?: DojoApiData;
+  initialMemberGroup?: MemberGroup;
 }) {
   // --- Data Configuration (FROM JSON) ---
   const SECTIONS = useMemo(() => {
@@ -86,7 +88,9 @@ export default function DojoPageClient({
     ];
   }, [messages]);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    initialMemberGroup ? SECTIONS.findIndex((section) => section.id === 7) : 0
+  );
   const [transition, setTransition] = useState<{ target: number; src: string } | null>(null);
   const cutting = transition !== null;
   const exiting = transition !== null && transition.target !== currentIndex;
@@ -202,6 +206,7 @@ export default function DojoPageClient({
             exiting={exiting}
             messages={messages}
             apiData={apiData}
+            initialMemberGroup={initialMemberGroup}
           />
         </div>
       </div>

@@ -2,6 +2,7 @@ import { articlePresentation } from "@/content/articlePresentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { apiFetch } from "../../../../../lib/api";
 import { SHIHAN_PROFILE } from "../../../../../content/longformContent";
 
@@ -9,8 +10,8 @@ type Locale = "fa" | "en";
 type AboutSection = {
   id: number | string;
   title: string;
-  kanji?: string | null;
-  content: string;
+  slug?: string | null;
+  content?: string | null;
   image?: string | null;
 };
 
@@ -25,32 +26,33 @@ async function getMessages(locale: Locale) {
   return result.default as any;
 }
 
-async function getSections(locale: Locale): Promise<AboutSection[]> {
-  const [result, messages] = await Promise.all([
-    apiFetch<any>("/about", locale, { next: { revalidate: 60 } }),
-    getMessages(locale),
-  ]);
-  const apiSections = Array.isArray(result.data?.sections) ? result.data.sections : [];
-  if (apiSections.length) {
-    return apiSections.map((section: any) => ({
-      id: section.id,
-      ...articlePresentation(section, locale),
-      content: section.content ?? section.description ?? section.short_description ?? "",
-    })).map((section: AboutSection) => String(section.id) === "1" ? { ...section, content: SHIHAN_PROFILE[locale] } : section);
+// The list supplies previews and localized slugs. Only the detail API returns the full text.
+const getSection = cache(async (locale: Locale, id: string): Promise<AboutSection | undefined> => {
+  const { data } = await apiFetch<{ sections: AboutSection[] }>("/about", locale);
+  const sections = Array.isArray(data?.sections) ? data.sections : [];
+  const item = sections.find((entry) => String(entry.id) === id);
+  if (!item) {
+    if (sections.length) return undefined;
+    const messages = await getMessages(locale);
+    const tabs: AboutSection[] = messages.Section2?.tabs ?? [];
+    const tab = tabs.find((entry, index) => String(entry.id ?? index) === id);
+    return tab && { ...tab, content: id === "1" ? SHIHAN_PROFILE[locale] : tab.content };
   }
-  return ((messages.Section2?.tabs ?? []) as any[]).map((section, index) => ({
-    id: section.id ?? index,
-    title: section.title ?? "",
-    kanji: section.kanji ?? null,
-    content: section.content ?? "",
-    image: section.image ?? null,
-  })).map((section) => String(section.id) === "1" ? { ...section, content: SHIHAN_PROFILE[locale] } : section);
-}
+
+  const presentation = articlePresentation(item, locale);
+  if (id === "1") return { id, ...presentation, content: SHIHAN_PROFILE[locale] };
+
+  const detail = item.slug
+    ? await apiFetch<AboutSection>(`/about/${encodeURIComponent(item.slug)}`, locale)
+    : null;
+  const content = String(detail?.data?.id) === id ? detail?.data?.content : null;
+  return { id, ...presentation, content: content?.trim() || item.content };
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale: rawLocale, id } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "fa";
-  const section = (await getSections(locale)).find((item) => String(item.id) === id);
+  const section = await getSection(locale, id);
   return section ? { title: `${section.title} | ${locale === "fa" ? "درباره ما" : "About us"}` } : {};
 }
 
@@ -58,8 +60,7 @@ export default async function AboutSectionPage({ params }: { params: Promise<{ l
   const { locale: rawLocale, id } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "fa";
   const isRtl = locale === "fa";
-  const sections = await getSections(locale);
-  const section = sections.find((item) => String(item.id) === id);
+  const section = await getSection(locale, id);
   if (!section) notFound();
 
   return (
@@ -75,7 +76,9 @@ export default async function AboutSectionPage({ params }: { params: Promise<{ l
             <div className="mb-6 flex items-center gap-4">
               <h1 className="text-3xl font-bold leading-relaxed text-red-100 md:text-5xl">{section.title}</h1>
             </div>
-            <p className="whitespace-pre-line text-base leading-loose text-gray-300 md:text-lg">{section.content}</p>
+            <p className="whitespace-pre-line text-base leading-loose text-gray-300 md:text-lg">
+              {section.content || (isRtl ? "متن کامل بارگیری نشد. لطفاً صفحه را دوباره بارگذاری کنید." : "The full text could not be loaded. Please reload this page.")}
+            </p>
           </div>
         </article>
       </main>

@@ -348,8 +348,10 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ members?: string | string[] }>;
 }) {
   const { locale } = await params;
 
@@ -357,10 +359,12 @@ export default async function Page({
 
   const safeLocale = locale as Locale;
 
-  const [messages, apiData] = await Promise.all([
+  const [messages, apiData, { members }] = await Promise.all([
     getMessages(safeLocale),
     fetchApiData(safeLocale),
+    searchParams,
   ]);
 
-  return <DojoPageClient messages={messages} apiData={apiData} />;
+  const group = members === "academy" || members === "students" ? members : undefined;
+  return <DojoPageClient key={group ?? "home"} messages={messages} apiData={apiData} initialMemberGroup={group} />;
 }

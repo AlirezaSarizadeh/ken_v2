@@ -16,17 +16,21 @@ function normalize(s: string) {
   return (s ?? "").toString().trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+export type MemberGroup = "academy" | "students";
+
 export default function SectionMembers({
   exiting,
   messages,
   apiData,
+  initialMemberGroup,
 }: {
   exiting: boolean;
   messages?: GlobalMessages;
   apiData?: DojoApiData;
+  initialMemberGroup?: MemberGroup;
 }) {
   const t = messages?.SectionMembers;
-  const [isSectionOpen, setIsSectionOpen] = useState(false);
+  const [isSectionOpen, setIsSectionOpen] = useState(Boolean(initialMemberGroup));
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
   const inferredIsEn = useMemo(() => {
@@ -60,7 +64,15 @@ export default function SectionMembers({
   }, [apiData?.memberCategories, members, allLabel]);
 
   const [query, setQuery] = useState("");
-  const [levelFilter, setLevelFilter] = useState(levelOptions[0] ?? allLabel);
+  const [levelFilter, setLevelFilter] = useState(() => {
+    if (!initialMemberGroup) return allLabel;
+    const academy = initialMemberGroup === "academy";
+    const category = apiData?.memberCategories?.find((item) => item.id === (academy ? 2 : 3));
+    const label = academy
+      ? (inferredIsEn ? "Academy Members" : "اعضای آکادمی")
+      : (inferredIsEn ? "Students" : "هنرجویان");
+    return category?.name || category?.title || levelOptions.find((name) => normalize(name) === normalize(label)) || label;
+  });
 
   const filtered = useMemo(() => {
     const q = normalize(query);
@@ -100,7 +112,7 @@ export default function SectionMembers({
         id="main-content-sectionmembers"
         layout
         className="w-full flex justify-center overflow-hidden"
-        initial={{ height: 0, opacity: 0 }}
+        initial={initialMemberGroup ? false : { height: 0, opacity: 0 }}
         animate={{
           height: isSectionOpen && !exiting ? "auto" : 0,
           opacity: isSectionOpen && !exiting ? 1 : 0,
@@ -123,7 +135,7 @@ export default function SectionMembers({
             overflow-hidden
             mx-4 mb-4
           "
-          initial={{ opacity: 0, y: 50, scale: 0.98 }}
+          initial={initialMemberGroup ? false : { opacity: 0, y: 50, scale: 0.98 }}
           animate={{
             opacity: exiting ? 0 : 1,
             y: exiting ? -50 : 0,

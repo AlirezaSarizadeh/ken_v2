@@ -351,8 +351,7 @@
     "decor": {
       "floatingKanjiTop": "名",
       "floatingKanjiBottom": "簿",
-      "headerKanji": "師範",
-      "bgImage": "/sec1_bg-clean.webp"
+      "headerKanji": "師範"
     },
     "members": [
       {

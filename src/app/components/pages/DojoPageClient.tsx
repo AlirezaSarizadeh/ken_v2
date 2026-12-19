@@ -4,8 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { homeBackground } from "@/content/homeBackground";
-import { membersBackground } from "@/content/membersBackground";
+import { scenes } from "@/content/scenes";
 import type { DojoApiData } from "@/types/api";
 import type { GlobalMessages } from "../../../types/messages";
 import Section8 from "../sections/Katuri";
@@ -22,6 +21,9 @@ import LanguageSwitcher from "../ui/LanguageSwitcher";
 import MobileBottomNav from "../ui/navigation/MobileBottomNav";
 import SideNavigation from "../ui/navigation/SideNavigation";
 import CutVideo from "../ui/sections/CutVideo";
+
+// Both directions of a scene pair are published together.
+const pairVersions: Record<string, number> = { "1-2": 5, "1-7": 4 };
 
 export default function DojoPageClient({
   messages,
@@ -40,49 +42,49 @@ export default function DojoPageClient({
       {
         id: 1,
         component: Section1,
-        background: homeBackground,
+        background: scenes.home,
         title: s?.academy?.title ?? "آکادمی کن‌جوتسو",
       },
       {
         id: 8,
         component: Section8,
-        background: "/menu-scenes/katori.webp",
+        background: scenes.katori,
         title: s?.katuri?.title ?? "کاتوری",
       },
       {
         id: 2,
         component: Section2,
-        background: "/menu-scenes/aboutus.webp",
+        background: scenes.about,
         title: s?.about?.title ?? "درباره ما",
       },
       {
         id: 4,
         component: Section4,
-        background: "/menu-scenes/course.webp",
+        background: scenes.courses,
         title: s?.courses?.title ?? "دوره‌ها",
       },
       {
         id: 5,
         component: Section5,
-        background: "/menu-scenes/gallery.webp",
+        background: scenes.gallery,
         title: s?.gallery?.title ?? "گالری",
       },
       {
         id: 6,
         component: Section6,
-        background: "/menu-scenes/shop.webp",
+        background: scenes.shop,
         title: s?.store?.title ?? "فروشگاه",
       },
       {
         id: 7,
         component: Section7,
-        background: membersBackground,
+        background: scenes.members,
         title: s?.members?.title ?? "اعضا",
       },
       {
         id: 3,
         component: Section3,
-        background: "/menu-scenes/contactus.webp",
+        background: scenes.contact,
         title: s?.contact?.title ?? "تماس با ما",
       },
     ];
@@ -115,8 +117,8 @@ export default function DojoPageClient({
       // Clip IDs stay stable when the menu order or locale changes.
       const from = SECTIONS[currentIndex].id;
       const to = SECTIONS[nextIndex].id;
-      const homeAndMembers = (from === 1 && to === 7) || (from === 7 && to === 1);
-      const version = homeAndMembers ? 4 : from === 7 || to === 7 ? 3 : 2;
+      const pair = `${Math.min(from, to)}-${Math.max(from, to)}`;
+      const version = pairVersions[pair] ?? (from === 7 || to === 7 ? 3 : 2);
       setTransition({
         target: nextIndex,
         src: `/transitions_mp4/${from}_to_${to}.mp4?v=${version}`,

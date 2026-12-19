@@ -1,3 +1,4 @@
+import { scenes } from "@/content/scenes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,7 +106,7 @@ export default async function KatoriArticlePage({ params }: { params: Promise<{ 
 
   return (
     <div className="relative min-h-screen bg-[#050505] py-20 md:py-28" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="fixed inset-0 pointer-events-none bg-cover bg-center opacity-25" style={{ backgroundImage: "url('/caturi_bg.webp')" }} />
+      <div className="fixed inset-0 pointer-events-none bg-cover bg-center opacity-25" style={{ backgroundImage: `url('${scenes.katori}')` }} />
       <main className="relative z-10 mx-auto w-full max-w-4xl px-4">
         <Link href={`/${locale}#katori`} className="mb-8 inline-flex items-center gap-2 rounded-lg border border-red-900/50 bg-black/60 px-4 py-2 text-sm text-red-300 hover:bg-red-950/50">
           {isRtl ? "بازگشت به کاتوری" : "Back to Katori"}

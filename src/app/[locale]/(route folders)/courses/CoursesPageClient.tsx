@@ -1,5 +1,6 @@
 "use client";
 
+import { scenes } from "@/content/scenes";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SafeImg from "@/app/components/ui/SafeImg";
@@ -39,7 +40,7 @@ export default function CoursesPageClient({ courses, locale }: Props) {
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-30"
-          style={{ backgroundImage: "url('/course_bg-clean.webp')" }}
+          style={{ backgroundImage: `url('${scenes.courses}')` }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />

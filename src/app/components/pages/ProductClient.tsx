@@ -1,5 +1,6 @@
 "use client";
 
+import { scenes } from "@/content/scenes";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import type { GlobalMessages } from "@/types/messages";
@@ -200,8 +201,7 @@ export default function ProductClient({
       {/* Hero background */}
       <div className="relative">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black via-black/75 to-black" />
+          <div className="fixed inset-0 bg-cover bg-center opacity-25" style={{ backgroundImage: `url('${scenes.shop}')` }} />
         </div>
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-10 md:py-14">

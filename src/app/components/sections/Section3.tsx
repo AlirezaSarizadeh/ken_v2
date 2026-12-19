@@ -1,5 +1,6 @@
 "use client";
 
+import { scenes } from "@/content/scenes";
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GlobalMessages } from "@/types/messages";
@@ -195,7 +196,7 @@ export default function Section3({
             >
               <div className="absolute inset-4 rounded-full bg-red-900/20 blur-2xl" />
               <img
-                src="/ctu_bg-clean.webp"
+                src={scenes.contact}
                 alt={messengerAlt}
                 className="w-full h-full object-cover rounded-full relative z-10"
                 onError={(e) => {

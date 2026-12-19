@@ -1,5 +1,7 @@
 "use client";
 
+import ArticleCover from "@/app/components/ui/ArticleCover";
+import { scenes } from "@/content/scenes";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -150,20 +152,19 @@ export default function Section2({ exiting, messages, apiData }: { exiting: bool
                 transition={{ duration: 0.4, ease: "easeInOut" }}
                 className="h-full flex flex-col"
               >
-                <div className="relative w-full h-48 md:h-64 rounded-lg overflow-hidden border border-red-900/30 shadow-lg mb-6 group">
-                  <img
-                    src={TABS_DATA[activeTab].image || (activeTab === 0 ? "/shihan-new.jpg" : "/about_bg-clean.webp")}
-                    alt={TABS_DATA[activeTab].title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter sepia-[0.2] contrast-110"
-                    onError={(e) => {
-                      e.currentTarget.src = `https://picsum.photos/seed/dojo${activeTab}/800/400.jpg`;
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div className="relative w-full mb-6 group">
+                  <div className="relative h-48 md:h-64 rounded-lg overflow-hidden border border-red-900/30 shadow-lg">
+                    <ArticleCover
+                      src={TABS_DATA[activeTab].image || (activeTab === 0 ? "/shihan-new.jpg" : scenes.about)}
+                      alt={TABS_DATA[activeTab].title}
+                      className="transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                  </div>
 
-                  <div className="absolute bottom-4 inset-x-4 z-10">
+                  <div className="mt-4 md:mt-0 md:absolute bottom-4 inset-x-4 z-10">
                     <h3
-                      className="text-2xl font-bold text-white drop-shadow-md flex items-baseline gap-2"
+                      className="text-xl md:text-2xl font-bold text-white drop-shadow-md"
                       style={{ fontFamily: "'Vazirmatn', sans-serif" }}
                     >
                       {TABS_DATA[activeTab].title}

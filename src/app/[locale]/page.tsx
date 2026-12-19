@@ -1,4 +1,5 @@
-import { articleImage, articlePresentation } from "@/content/articlePresentation";
+import { articleImage } from "@/content/articlePresentation";
+import { getAboutSections } from "@/app/lib/aboutApi";
 import { notFound } from "next/navigation";
 import DojoPageClient from "../components/pages/DojoPageClient";
 import type { GlobalMessages } from "../../types/messages";
@@ -74,7 +75,7 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
     katoriRes,
   ] = await Promise.allSettled([
     apiFetch<any>("/home", locale, { next: { revalidate: 3600 } }),
-    apiFetch<any>("/about", locale, { next: { revalidate: 3600 } }),
+    getAboutSections(locale),
     apiFetch<any>("/contact", locale, { next: { revalidate: 3600 } }),
     apiFetch<any>("/courses", locale, { next: { revalidate: 60 } }),
     apiFetch<any>("/gallery", locale, { next: { revalidate: 60 } }),
@@ -163,7 +164,8 @@ async function fetchApiData(locale: Locale): Promise<DojoApiData> {
     tabs: Array.isArray(rawAbout.sections)
       ? rawAbout.sections.map((s: any) => ({
           id: s.id ?? 0,
-          ...articlePresentation(s, locale),
+          title: s.title,
+          image: s.image,
           content: s.short_description ?? null,
         }))
       : null,

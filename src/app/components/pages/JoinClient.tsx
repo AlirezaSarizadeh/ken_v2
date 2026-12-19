@@ -1,5 +1,6 @@
 "use client";
 
+import { scenes } from "@/content/scenes";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import type { GlobalMessages } from "@/types/messages";
@@ -256,7 +257,7 @@ export default function JoinClient({
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] z-10" />
         <motion.div
           className="absolute inset-0 bg-cover bg-center opacity-40"
-          style={{ backgroundImage: "url('/course_bg-clean.webp')" }}
+          style={{ backgroundImage: `url('${scenes.courses}')` }}
           animate={{ scale: 1.05 }}
           transition={{ duration: 20, repeat: Infinity, repeatType: "mirror" }}
         />

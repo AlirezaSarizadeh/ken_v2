@@ -1,3 +1,5 @@
+import { scenes } from "./scenes";
+
 // This introduction is published both in About and as a blog article.
 // The API serves different slugs in each language.
 const pathSlugs = new Set(["kaizen-philosophy", "shamshir-va-sonnat", "sword-and-tradition"]);
@@ -28,6 +30,6 @@ export function articlePresentation(
 
   return {
     title: locale === "fa" ? "طریقت ما در مکتب کن‌جوتسو کایزن ریو" : "Our Path in the Kenjutsu Kaizen-Ryu School",
-    image: image || "/caturi_bg.webp",
+    image: image || scenes.katori,
   };
 }

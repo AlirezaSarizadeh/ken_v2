@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { homeBackground } from "@/content/homeBackground";
+import { scenes } from "@/content/scenes";
 import type { GlobalMessages } from "../../../../types/messages";
 
 import { BlogPostList } from "../../../components/blog/BlogPostList";
@@ -78,7 +78,7 @@ export default async function BlogPage({
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20"
-          style={{ backgroundImage: `url('${homeBackground}')` }}
+          style={{ backgroundImage: `url('${scenes.home}')` }}
         />
         <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505] opacity-90" />

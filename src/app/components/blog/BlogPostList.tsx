@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { GlobalMessages } from "../../../types/messages";
-import SafeImg from "@/app/components/ui/SafeImg";
+import ArticleCover from "@/app/components/ui/ArticleCover";
 
 type Locale = "fa" | "en";
 
@@ -162,10 +162,10 @@ export function BlogPostList({ posts, categories, messages }: BlogPostListProps)
                 >
                   <Link href={href} className="block h-full">
                     <div className="h-48 overflow-hidden">
-                      <SafeImg
+                      <ArticleCover
                         src={post.image}
                         alt={post.title}
-                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                        className="transition-transform duration-500 hover:scale-110"
                       />
                     </div>
 

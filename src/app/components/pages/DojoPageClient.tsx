@@ -22,8 +22,12 @@ import MobileBottomNav from "../ui/navigation/MobileBottomNav";
 import SideNavigation from "../ui/navigation/SideNavigation";
 import CutVideo from "../ui/sections/CutVideo";
 
-// Both directions of a scene pair are published together.
-const pairVersions: Record<string, number> = { "1-2": 5, "1-7": 4 };
+// Invalidate only the clips that changed, even for one-way replacements.
+const clipVersions: Record<string, number> = {
+  "1_to_2": 5, "2_to_1": 5,
+  "1_to_7": 4, "7_to_1": 4,
+  "3_to_1": 6,
+};
 
 export default function DojoPageClient({
   messages,
@@ -117,11 +121,11 @@ export default function DojoPageClient({
       // Clip IDs stay stable when the menu order or locale changes.
       const from = SECTIONS[currentIndex].id;
       const to = SECTIONS[nextIndex].id;
-      const pair = `${Math.min(from, to)}-${Math.max(from, to)}`;
-      const version = pairVersions[pair] ?? (from === 7 || to === 7 ? 3 : 2);
+      const clip = `${from}_to_${to}`;
+      const version = clipVersions[clip] ?? (from === 7 || to === 7 ? 3 : 2);
       setTransition({
         target: nextIndex,
-        src: `/transitions_mp4/${from}_to_${to}.mp4?v=${version}`,
+        src: `/transitions_mp4/${clip}.mp4?v=${version}`,
       });
     },
     [currentIndex, transition, SECTIONS],
